@@ -1,0 +1,2 @@
+if [ -d "$PWD/browsers" ]; then export PLAYWRIGHT_BROWSERS_PATH="$PWD/browsers"; fi
+python3 -u "$@"

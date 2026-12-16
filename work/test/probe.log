@@ -1,0 +1,11 @@
+error Fetch API cannot load file:///workspace/work/godot/index.wasm. URL scheme "file" is not supported.
+error Fetch API cannot load file:///workspace/work/godot/index.pck. URL scheme "file" is not supported.
+error Fetch API cannot load file:///workspace/work/godot/index.wasm. URL scheme "file" is not supported.
+error Fetch API cannot load file:///workspace/work/godot/index.pck. URL scheme "file" is not supported.
+
+warning [.WebGL-0xa1400161e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning [.WebGL-0xa1400161e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+log WebGL 2.0 (OpenGL ES 3.0 Chromium) 12 0.5 running
+error Fetch API cannot load file:///workspace/work/godot/index.wasm. URL scheme "file" is not supported.
+error Fetch API cannot load file:///workspace/work/godot/index.pck. URL scheme "file" is not supported.
+

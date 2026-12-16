@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.blend[1-9]
+*.pyc
+.env*
+work/test/*/JejakMuson.html
+work/test/suite.html
+work/browsers/

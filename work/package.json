@@ -1,0 +1,21 @@
+{
+  "name": "jejak-muson",
+  "version": "1.0.0",
+  "description": "RPG 3D luring untuk WebGL 2",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "bash test/release.sh",
+    "test:assets": "python test/assetcheck.py"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/cinzel": "5.3.1",
+    "@fontsource/nunito-sans": "5.3.1",
+    "esbuild": "0.25.10",
+    "fflate": "0.8.2",
+    "three": "0.180.0"
+  },
+  "private": true
+}

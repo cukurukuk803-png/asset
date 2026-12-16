@@ -1,0 +1,17 @@
+start 34.13 e0e54becd460031f639cba990f93cb7edbc6bedca811259c405ba382ffe6e22d [2715340, 2715340, {'Aruna · 60': 1469120, 'Riaksa · 449': 1246216}, True, 'Fu'] []
+["roam", 15122922, 15122922, 46700, {"Medan": 1094816, "Permukaan air \u00b7 18": 1065800, "tower \u00b7 2714": 1231168, "Anyara \u00b7 9329": 1227624, "Pelipi \u00b7 8974": 1440008, "Lantai dermaga \u00b7 3953": 1112832, "Genteng \u00b7 3962": 1044288, "Aruna \u00b7 8389": 1469120, "Riaksa \u00b7 8777": 1246216, "Nara \u00b7 9927": 1424624}, 194, "running", 2]
+desa 15122922 46700 running 2
+mem {'usedSize': 26297992, 'totalSize': 27037696, 'embedderHeapUsedSize': 919160, 'backingStorageSize': 462772713}
+["roam", 7392574, 7392574, 17636, {"Medan": 646872, "Salira \u00b7 20508": 1227624, "Pijana \u00b7 20803": 1448984, "Aruna \u00b7 19771": 1469120, "Riaksa \u00b7 20159": 1246216, "Ranggas \u00b7 20356": 1253072}, 182, "running", 5]
+hutan 7392574 17636 running 5
+mem {'usedSize': 18904308, 'totalSize': 19623936, 'embedderHeapUsedSize': 946384, 'backingStorageSize': 480172218}
+mem {'usedSize': 21461836, 'totalSize': 22245376, 'embedderHeapUsedSize': 931464, 'backingStorageSize': 550498111}
+mem {'usedSize': 21565276, 'totalSize': 22245376, 'embedderHeapUsedSize': 916088, 'backingStorageSize': 550498111}
+mem {'usedSize': 21588108, 'totalSize': 22245376, 'embedderHeapUsedSize': 945376, 'backingStorageSize': 550498111}
+mem {'usedSize': 21620056, 'totalSize': 22507520, 'embedderHeapUsedSize': 925136, 'backingStorageSize': 550498111}
+["roam", 15203562, 15203562, 32468, {"Medan": 1094816, "Permukaan air \u00b7 18": 1065800, "Anyara \u00b7 51117": 1227624, "Pelipi \u00b7 50762": 1440008, "Lantai dermaga \u00b7 47280": 1112832, "Genteng \u00b7 47289": 1044288, "tower \u00b7 46041": 1231168, "Aruna \u00b7 50177": 1469120, "Suri \u00b7 50372": 1506704, "Riaksa \u00b7 50565": 1246216}, 198, "running", 0]
+["roam", 15203562, 15203562, 30978, {"Medan": 1094816, "Permukaan air \u00b7 18": 1065800, "Anyara \u00b7 51117": 1227624, "Pelipi \u00b7 50762": 1440008, "Lantai dermaga \u00b7 47280": 1112832, "Genteng \u00b7 47289": 1044288, "tower \u00b7 46041": 1231168, "Aruna \u00b7 50177": 1469120, "Suri \u00b7 50372": 1506704, "Riaksa \u00b7 50565": 1246216}, 198, "running", 0]
+["duel", 13769206, 13769206, 51090, {"Medan": 1087374, "Permukaan air \u00b7 18": 1065800, "Pelipi \u00b7 51835": 1440008, "Lantai dermaga \u00b7 47280": 1112832, "Genteng \u00b7 47289": 1044288, "tower \u00b7 46041": 1231168, "Aruna \u00b7 50177": 1469120, "Suri \u00b7 50372": 1506704, "Riaksa \u00b7 51717": 1246216}, 201, "running", 0]
+duel 13769206 51090 running 0
+mem {'usedSize': 22102044, 'totalSize': 22769664, 'embedderHeapUsedSize': 1014392, 'backingStorageSize': 471897957}
+network ['file:///workspace/work/test/release_only/JejakMuson.html'] errors [] []

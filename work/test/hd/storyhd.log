@@ -1,0 +1,42 @@
+story - logic only starter 1
+file:///workspace/work/test/solo/JejakMuson.html
+['scene', 2, 4, 2, 4, 2, 8567034, {'geometries': 244, 'textures': 18}, '', '16 FPS · p95 300 ms · 8567034 segitiga', ['j1', 'j5']]
+['roam', 2, 4, 2, 5, 5, 17434074, {'geometries': 246, 'textures': 19}, 'pause', '16 FPS · p95 300 ms · 8567034 segitiga', ['j1', 'j5']]
+file:///workspace/work/test/solo/JejakMuson.html
+['roam', 2, 4, 2, 6, 5, 17436090, {'geometries': 172, 'textures': 17}, '', '', ['j1', 'j5']]
+['roam', 2, 1, 2, 7, 4, 7878666, {'geometries': 169, 'textures': 13}, '', '', ['j1', 'j5']]
+['roam', 3, 3, 2, 9, 1, 7845338, {'geometries': 212, 'textures': 17}, '', '1 FPS · p95 7866 ms · 7862656 segitiga', ['j1', 'j5']]
+['scene', 3, 2, 2, 9, 6, 3256606, {'geometries': 189, 'textures': 14}, '', '1 FPS · p95 7866 ms · 7862656 segitiga', ['j1', 'j5']]
+['roam', 3, 1, 2, 12, 4, 7031794, {'geometries': 255, 'textures': 15}, '', '14 FPS · p95 100 ms · 5059004 segitiga', ['j1', 'j5']]
+['roam', 3, 12, 2, 12, 1, 4836090, {'geometries': 247, 'textures': 14}, '', '14 FPS · p95 100 ms · 5059004 segitiga', ['j1', 'j5']]
+['scene', 3, 5, 2, 12, 6, 3217768, {'geometries': 236, 'textures': 13}, '', '14 FPS · p95 100 ms · 5059004 segitiga', ['j1', 'j5']]
+['roam', 3, 4, 2, 15, 5, 16262992, {'geometries': 307, 'textures': 19}, '', '1 FPS · p95 4133 ms · 7323430 segitiga', ['j1', 'j5']]
+['roam', 3, 9, 2, 16, 4, 8175956, {'geometries': 326, 'textures': 16}, '', '1 FPS · p95 4133 ms · 7323430 segitiga', ['j1', 'j5']]
+['roam', 3, 10, 2, 16, 4, 8227696, {'geometries': 347, 'textures': 16}, '', '1 FPS · p95 4133 ms · 7323430 segitiga', ['j1', 'j5']]
+['scene', 3, 6, 2, 16, 5, 4594172, {'geometries': 392, 'textures': 14}, '', '1 FPS · p95 4133 ms · 7323430 segitiga', ['j1', 'j5']]
+['roam', 4, 6, 2, 19, 5, 6059870, {'geometries': 498, 'textures': 18}, '', '25 FPS · p95 67 ms · 5948730 segitiga', ['j1', 'j5']]
+['roam', 5, 4, 2, 21, 4, 15005472, {'geometries': 498, 'textures': 18}, '', '25 FPS · p95 67 ms · 5948730 segitiga', ['j1', 'j5']]
+['roam', 5, 8, 2, 21, 3, 10035690, {'geometries': 540, 'textures': 17}, '', '2 FPS · p95 4400 ms · 10035690 segitiga', ['j1', 'j5']]
+['roam', 5, 26, 2, 22, 0, 6164724, {'geometries': 572, 'textures': 16}, '', '2 FPS · p95 4400 ms · 10035690 segitiga', ['j1', 'j5']]
+['roam', 6, 29, 2, 24, 0, 6047462, {'geometries': 608, 'textures': 15}, '', '4 FPS · p95 100 ms · 6155004 segitiga', ['j1', 'j5']]
+['roam', 6, 30, 2, 24, 7, 9022686, {'geometries': 626, 'textures': 17}, '', '4 FPS · p95 100 ms · 6155004 segitiga', ['j1', 'j5']]
+['roam', 7, 30, 2, 26, 7, 7469046, {'geometries': 623, 'textures': 17}, '', '2 FPS · p95 3700 ms · 7625898 segitiga', ['j1', 'j5']]
+['roam', 8, 30, 2, 40, 7, 7468110, {'geometries': 631, 'textures': 17}, '', '25 FPS · p95 67 ms · 4235006 segitiga', ['j1', 'j5']]
+['roam', 9, 4, 2, 41, 4, 15004032, {'geometries': 632, 'textures': 18}, '', '17 FPS · p95 100 ms · 7468110 segitiga', ['j1', 'j5']]
+epilog [{'1': 'Buka pintu air', '2': 'Penjaga selamat di punggung batu', '5': 'Rawa satwa kembali basah', '6': 'Warga tiba dengan perahu', '26': 'Balas gema lonceng', '30': 'Setel menara cuaca', 'bond': True, 'alert2': True, 'shelter': True, 'alert5': True, 'kanal': True, 'alert6': True, 'lava': True}, ['Nara menitipkan catatan hujan. Setel balkon dari yang paling kering.', 'Catatan stasiun • kemarau, gerimis, badai.', 'Mata Muson • Setel menara cuaca', 'Gua Tiga Nada • Balas gema lonceng', 'Pulau Serpih • Warga tiba dengan perahu', 'Dinding lava melindungi jalur ke utara.', 'Gambut Merah • Rawa satwa kembali basah', 'Punggung Damar • Penjaga selamat di punggung batu', 'Di balik batu, percikan naik mengikuti asap.', 'Muara Dua Arus • Buka pintu air', 'Nada gua • tengah, kiri, kanan', 'Jongkok lalu pilih Bidik. Hentikan langkah dan lempar ketika peluang muncul. Umpan menurunkan kewaspadaan.', 'Pelipi • Berhenti bergerak di sisi jaring sampai satu kaki dilipat.'], {'4': 1, '30': 1}]
+file:///workspace/work/test/solo/JejakMuson.html
+save epilog OK
+story - logic only starter 5
+file:///workspace/work/test/solo/JejakMuson.html
+retry 0
+retry 1
+['scene', 2, 4, 2, 8, 2, 8929222, {'geometries': 284, 'textures': 19}, '', '13 FPS · p95 133 ms · 14921428 segitiga', ['j1', 'j5']]
+['roam', 2, 4, 2, 9, 5, 16344806, {'geometries': 286, 'textures': 20}, 'pause', '13 FPS · p95 133 ms · 14921428 segitiga', ['j1', 'j5']]
+file:///workspace/work/test/solo/JejakMuson.html
+['roam', 2, 4, 2, 10, 5, 16346462, {'geometries': 223, 'textures': 16}, '', '', ['j1', 'j5']]
+story - logic only starter 9
+file:///workspace/work/test/solo/JejakMuson.html
+['scene', 2, 4, 2, 5, 2, 8929222, {'geometries': 284, 'textures': 19}, '', '10 FPS · p95 633 ms · 16166890 segitiga', ['j1', 'j5']]
+['roam', 2, 4, 2, 7, 5, 17599798, {'geometries': 286, 'textures': 20}, 'pause', '10 FPS · p95 633 ms · 16166890 segitiga', ['j1', 'j5']]
+file:///workspace/work/test/solo/JejakMuson.html
+['roam', 2, 4, 2, 7, 5, 18856382, {'geometries': 223, 'textures': 18}, '', '', ['j1', 'j5']]

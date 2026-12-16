@@ -1,0 +1,6 @@
+*.blend binary
+*.mesh.gz binary
+*.html -text
+*.mp3 binary
+*.webp binary
+*.png binary

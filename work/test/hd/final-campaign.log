@@ -1,0 +1,32 @@
+e0e54becd460031f639cba990f93cb7edbc6bedca811259c405ba382ffe6e22d
+story - logic only starter 1
+file:///workspace/work/test/epilogtest/JejakMuson.html
+retry 0
+retry 1
+retry 2
+['scene', 2, 4, 2, 7, 3, 8567034, {'geometries': 244, 'textures': 18}, '', '25 FPS · p95 33 ms · 17246898 segitiga', ['j1', 'j5']]
+['roam', 2, 4, 2, 8, 5, 14918674, {'geometries': 245, 'textures': 19}, 'pause', '21 FPS · p95 100 ms · 14736184 segitiga', ['j1', 'j5']]
+file:///workspace/work/test/epilogtest/JejakMuson.html
+['roam', 2, 4, 2, 8, 5, 16177274, {'geometries': 172, 'textures': 16}, '', '', ['j1', 'j5']]
+['roam', 2, 1, 2, 9, 4, 7878666, {'geometries': 169, 'textures': 13}, '', '', ['j1', 'j5']]
+['roam', 3, 3, 2, 11, 1, 7845338, {'geometries': 212, 'textures': 17}, '', '1 FPS · p95 3433 ms · 7862656 segitiga', ['j1', 'j5']]
+['scene', 3, 2, 2, 11, 6, 3256658, {'geometries': 189, 'textures': 14}, '', '1 FPS · p95 3433 ms · 7862656 segitiga', ['j1', 'j5']]
+['roam', 3, 1, 2, 14, 4, 7031794, {'geometries': 255, 'textures': 15}, '', '20 FPS · p95 67 ms · 5077106 segitiga', ['j1', 'j5']]
+['roam', 3, 12, 2, 14, 1, 4836090, {'geometries': 247, 'textures': 14}, '', '20 FPS · p95 67 ms · 5077106 segitiga', ['j1', 'j5']]
+['scene', 3, 5, 2, 14, 6, 3217716, {'geometries': 236, 'textures': 13}, '', '20 FPS · p95 67 ms · 5077106 segitiga', ['j1', 'j5']]
+['roam', 3, 4, 2, 17, 5, 15004032, {'geometries': 307, 'textures': 18}, '', '25 FPS · p95 67 ms · 7321594 segitiga', ['j1', 'j5']]
+['roam', 3, 9, 2, 17, 4, 8174660, {'geometries': 326, 'textures': 16}, '', '25 FPS · p95 67 ms · 7321594 segitiga', ['j1', 'j5']]
+['roam', 3, 10, 2, 17, 4, 8228776, {'geometries': 347, 'textures': 16}, '', '25 FPS · p95 67 ms · 7321594 segitiga', ['j1', 'j5']]
+['scene', 3, 6, 2, 17, 5, 4594120, {'geometries': 392, 'textures': 14}, '', '25 FPS · p95 67 ms · 7321594 segitiga', ['j1', 'j5']]
+['roam', 4, 6, 2, 20, 5, 6052066, {'geometries': 497, 'textures': 18}, '', '30 FPS · p95 34 ms · 5950294 segitiga', ['j1', 'j5']]
+['roam', 5, 4, 2, 22, 4, 15005328, {'geometries': 498, 'textures': 18}, '', '14 FPS · p95 34 ms · 6052066 segitiga', ['j1', 'j5']]
+['roam', 5, 8, 2, 22, 3, 10036770, {'geometries': 540, 'textures': 17}, '', '14 FPS · p95 34 ms · 6052066 segitiga', ['j1', 'j5']]
+['roam', 5, 26, 2, 22, 0, 7365422, {'geometries': 572, 'textures': 16}, '', '14 FPS · p95 34 ms · 6052066 segitiga', ['j1', 'j5']]
+['roam', 6, 29, 2, 24, 0, 6046166, {'geometries': 629, 'textures': 16}, '', '30 FPS · p95 33 ms · 6156300 segitiga', ['j1', 'j5']]
+['roam', 6, 30, 2, 25, 7, 9022686, {'geometries': 647, 'textures': 17}, '', '30 FPS · p95 33 ms · 6156300 segitiga', ['j1', 'j5']]
+['roam', 7, 30, 2, 27, 7, 7470342, {'geometries': 644, 'textures': 17}, '', '12 FPS · p95 133 ms · 7471638 segitiga', ['j1', 'j5']]
+['roam', 8, 30, 2, 41, 7, 7468110, {'geometries': 663, 'textures': 17}, '', '30 FPS · p95 33 ms · 8036116 segitiga', ['j1', 'j5']]
+['roam', 9, 4, 2, 42, 4, 15004032, {'geometries': 653, 'textures': 18}, '', '30 FPS · p95 34 ms · 7607296 segitiga', ['j1', 'j5']]
+epilog [{'1': 'Buka pintu air', '2': 'Penjaga selamat di punggung batu', '5': 'Rawa satwa kembali basah', '6': 'Warga tiba dengan perahu', '26': 'Balas gema lonceng', '30': 'Setel menara cuaca', 'bond': True, 'alert2': True, 'shelter': True, 'alert5': True, 'kanal': True, 'alert6': True, 'lava': True}, ['Nara menitipkan catatan hujan. Setel balkon dari yang paling kering.', 'Catatan stasiun • kemarau, gerimis, badai.', 'Mata Muson • Setel menara cuaca', 'Gua Tiga Nada • Balas gema lonceng', 'Pulau Serpih • Warga tiba dengan perahu', 'Dinding lava melindungi jalur ke utara.', 'Gambut Merah • Rawa satwa kembali basah', 'Punggung Damar • Penjaga selamat di punggung batu', 'Di balik batu, percikan naik mengikuti asap.', 'Muara Dua Arus • Buka pintu air', 'Nada gua • tengah, kiri, kanan', 'Jongkok lalu pilih Bidik. Hentikan langkah dan lempar ketika peluang muncul. Umpan menurunkan kewaspadaan.', 'Pelipi • Berhenti bergerak di sisi jaring sampai satu kaki dilipat.'], {'4': 1, '30': 1}]
+file:///workspace/work/test/epilogtest/JejakMuson.html
+save epilog OK
