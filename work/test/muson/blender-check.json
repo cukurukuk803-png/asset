@@ -1,0 +1,50 @@
+[
+ {
+  "name": "Aruna",
+  "mesh_triangles": 1437664,
+  "nonzero": 1437664,
+  "bones": 163,
+  "weighted_source": 102,
+  "vertices": 727055
+ },
+ {
+  "name": "Nara",
+  "mesh_triangles": 1402880,
+  "nonzero": 1402880,
+  "bones": 163,
+  "weighted_source": 102,
+  "vertices": 703281
+ },
+ {
+  "name": "Suri",
+  "mesh_triangles": 1484960,
+  "nonzero": 1484960,
+  "bones": 163,
+  "weighted_source": 102,
+  "vertices": 747790
+ },
+ {
+  "name": "Riaksa",
+  "mesh_triangles": 1284584,
+  "nonzero": 1284584,
+  "bones": 106,
+  "weighted_source": 106,
+  "vertices": 644534
+ },
+ {
+  "name": "Ranggas",
+  "mesh_triangles": 1295744,
+  "nonzero": 1295744,
+  "bones": 141,
+  "weighted_source": 141,
+  "vertices": 649678
+ },
+ {
+  "name": "Sembilu",
+  "mesh_triangles": 1327368,
+  "nonzero": 1327368,
+  "bones": 106,
+  "weighted_source": 106,
+  "vertices": 665244
+ }
+]

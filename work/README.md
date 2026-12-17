@@ -1,40 +1,85 @@
-# Jejak Muson
+# Pengembangan Jejak Muson
 
-Berkas tunggal ada di ../output/JejakMuson.html. Buka di peramban WebGL 2 dan tekan Mulai. Galeri 3D tersedia dari layar judul atau jeda. Tekan Rig untuk melihat rangka dan Gerak untuk menjalankan contoh pose. Tombol Kisi memperlihatkan garis segitiga. Gerak sengaja dimatikan saat galeri dibuka agar model yang sedang diam tidak perlu dirender berulang kali.
+[Distribusi luring](../output/JejakMuson.html) · [Cara main](../README.md) · [Bukti dan batas pengujian](test/muson/README.md) · [Keputusan seni dan lisensi](ref/keputusan.md)
 
-## Membangun
+## Membangun HTML
 
-Gunakan npm ci lalu node build.cjs di direktori ini. Three.js 0.180.0, fflate, font lokal, WebP, audio MP3, definisi karakter, geometri dan sumber permainan dibundel menjadi HTML dengan skrip IIFE. Sumber yang dibutuhkan untuk menyusun ulang berkas sudah tersedia. Tidak ada unduhan pada saat bermain. Simpanan file lokal mengikuti kebijakan browser. Cadangan JSON ada di menu jeda.
+Jalankan dari direktori `work`. Sumber yang telah diekspor tersedia di repo. Pembuatan HTML hanya membutuhkan Node dan npm. Uji aset menggunakan Python 3.
 
-Modul atlas.js berisi koneksi pos, state.js mengurus katalog dan simpanan, audio.js mengurus musik dan efek. world.js dan relief.js menangani medan, landmark, cuaca dan angin. actors.js mengurus kendali, penempatan aktor dan kamera. dense.js, anatomy.js, zoology.js dan studio.js menangani geometri, skinning, animasi dan galeri. duel.js, quest.js, menus.js, input.js dan loop.js mengurus pertarungan, perburuan, misi, antarmuka dan simulasi. Teks suara ada di src/lines.json. Klip dibuat dengan voice/make.py, eSpeak NG bahasa Indonesia dan ffmpeg. Mulut mengikuti amplitudo.
+```bash
+npm ci
+npm run build
+npm run test:assets
+sha256sum ../output/JejakMuson.html
+```
 
-## Pembuatan ulang sumber Blender
+Node 24, Three.js 0.180.0, fflate dan esbuild menghasilkan satu skrip IIFE. `build.cjs` menyematkan font, WebP, MP3, katalog, geometri terkompresi, modul pemuat dan lisensi ke dalam HTML. Aset Blender tetap di repo. Pemain hanya memerlukan WebGL 2. Pengaturan penyimpanan untuk URL lokal bergantung pada browser.
 
-Jalankan dari direktori ini dengan Blender 4.3.2 dan ImageMagick. Basis yang telah diunduh ada di art/anatomy. Berkas .blend dan paket mesh terdapat di art/hd.
+## Peta kode
 
-1. blender -b -t 2 --python-exit-code 1 --python art/anatomy/build.py
-2. blender -b -t 2 --python-exit-code 1 --python art/hd/bake_models.py
-3. blender -b -t 2 --python-exit-code 1 --python art/hd/validate_blends.py
-4. node build.cjs
+| Berkas di src | Tanggung jawab |
+|---|---|
+| atlas.js, species, state.js | ID, koneksi wilayah, katalog, progres dan simpanan v3 |
+| relief.js, world.js, climate.js, habitats.js | Ketinggian, bangunan, permukaan tanah dan air, angin, kebakaran, properti lokal |
+| dense.js, surfaces.js | Rekonstruksi geometri dan pemasangan bagian GLB ke tulang berdasarkan nama |
+| anatomy.js, wardrobe.js, zoology.js | Tubuh, pakaian, perlengkapan dan morfologi satwa |
+| actors.js, studio.js | Pergerakan, kamera, judul dan galeri |
+| telegraph.js, duel.js | Batas serangan di atas medan, waktu persiapan, dampak dan pergantian rekan |
+| quest.js, audio.js, lines.json | Perjumpaan, misi, bunyi dan dialog. Klip dibuat dengan voice/make.py, eSpeak NG Indonesia dan ffmpeg |
+| ui.html, theme.css, menus.js, input.js, loop.js | Antarmuka, kendali, simulasi dan pemulihan konteks WebGL |
 
-Langkah ketiga mengukur geometri setelah modifier pada pose acuan, menyembunyikan dua gaya rambut alternatif dalam dokumen kerja, lalu memberi pratinjau gerak selama dua detik di Blender. Di mesin permainan, gerak dihitung dari fase langkah dan keadaan karakter. Skrip art/hd/sites.py menghasilkan sumber lingkungan utama. Model selain tiga rekan utama dibentuk langsung oleh src/zoology.js. Berkas lama model.py dan keluaran GLB terdahulu disimpan sebagai riwayat dan sumber palet.
+## Sumber 3D
 
-## Arti angka
+Tiga manusia memakai basis di `art/anatomy`. Ransel, gulungan, topi dan selendang dipasang oleh kode. Berkas di `art/hd` berisi mesh utama dan metadata. Untuk tiga rekan awal, GLB berisi tambahan seperti selaput, sirip, pelat dan sayap dengan UV, normal, tangen dan bobot. Ketika dimuat, `surfaces.js` memetakan ulang urutan sendi, menguantisasi bobot dan menyatukan bagian itu dengan rig utama. Data GLB tertanam dibuang sesudah dibaca. Sebanyak 117 satwa lain dibangun dari parameter spesies. `art/hd/sites.py` menangani tiga kompleks utama.
 
-Angka di galeri dihitung dari indeks segitiga permukaan yang aktif, termasuk pakaian dan perlengkapan yang terlihat. Gaya rambut lain tidak menambah hitungan. Segitiga dalam frame merupakan jumlah yang dirender Three.js pada lintasan utama. Jumlah ini termasuk bidang latar dan bagian yang tertutup oleh benda lain. Tampilan per model tidak menjumlahkan garis rangka, kisi, atau lintasan bayangan.
+Perintah berikut membuka enam berkas sumber dengan Blender 4.3.2, menghitung segitiga sesudah modifier, memeriksa bobot dan menulis hasil di `test/muson/blender-check.json`. Dua gaya rambut yang tidak aktif dikeluarkan dari hitungan. Gunakan `-- --write-preview` hanya untuk menyimpan ulang adegan beserta contoh gerak dua detik.
 
-Untuk setiap karakter, jumlah tulang berasal dari hierarki THREE.Bone. Jumlah berbobot mengacu pada indeks berbeda yang memiliki bobot positif pada mesh yang dipakai. Kontrol induk dapat menggerakkan anaknya tanpa punya bobot langsung. Pemeriksaan dua pose membandingkan posisi verteks berbobot di ruang lokal. Gerak diwarisi dari induk sehingga angka ini tidak menyatakan jumlah kanal animasi independen.
+```bash
+blender -b -t 2 --python-exit-code 1 --python art/hd/validate_blends.py
+```
 
-## Pengujian
+Untuk **membuat ulang aset**, perintah berikut menimpa hasil ekspor terkait. Jalankan hanya baris untuk sumber yang berubah. Pembuatan tekstur membutuhkan ImageMagick. Setelah itu ulangi validasi Blender dan pembuatan HTML.
 
-- Audit engine terdapat di audit, godot.log dan test/probe.log. Unity Editor tidak ditemukan. Ekspor Godot Compatibility single-thread gagal mengambil WASM dan PCK dari file lokal. Uji kecil Three.js berhasil.
-- test/hd/blender-check.json mencatat pengukuran sumber. test/hd/rig-dist.json mencatat nama, segitiga, tulang dan tulang berbobot dari galeri distribusi. Tiga baris lingkungan hanya memiliki nama dan segitiga.
-- Jalankan bash run test/recheck.py untuk menghitung semua entri dalam peramban tanpa jaringan serta memeriksa sejumlah gambar dengan pembacaan WebGL. Gunakan bash run test/rigmove.py untuk melihat rangka dan gerak, atau bash run test/rigs.py mob full untuk memeriksa gambar setiap model. Folder tes mandiri hanya berisi salinan HTML.
-- Jalankan SUITE=1 node build.cjs kemudian bash run test/audit_motion.py dan bash run test/checkplay.py. Paket uji ini hanya tersimpan di test/suite.html. Pengujian memanggil fungsi internal, mengatur kondisi perjumpaan, dan memeriksa bobot, pengaruh pada verteks, misi serta interaksi jurus. Rasterisasi dinonaktifkan dalam pengujian logika.
-- bash run test/storyhd.py menggunakan antarmuka dari HTML distribusi untuk memainkan rute Riaksa sampai epilog dan dua tutorial lainnya. Tes ini juga menonaktifkan rasterisasi. Tidak boleh memakai angka FPS cetakan dari tes ini.
-- bash run test/profile3.py mengukur waktu satu frame tersinkron per adegan. bash run test/hd_gl.py perf mob melakukan lima sampel per adegan dengan pembacaan piksel. Chromium headless menggunakan SwiftShader. Viewport sentuh adalah emulasi. Perangkat fisik belum diukur.
-- Hasil untuk revisi ini disimpan di test/hd. Log release-* di direktori test dan hasil GLB lama merupakan riwayat versi sebelum penggantian model. Daftar rujukan dan keputusan desain ada di ref.
+```bash
+blender -b -t 2 --python-exit-code 1 --python art/anatomy/build.py
+blender -b -t 2 --python-exit-code 1 --python art/hd/bake_models.py
+```
 
-## Batas produksi
+## Mereproduksi pengujian
 
-Kampanye ringkas, interaksi habitat dan sebagian syarat spesies memakai mekanik bersama. Transportasi antartitik jauh berlangsung instan. Medan di antara pos dibuat dari seed. Evolusi meningkatkan atribut dan memberi hiasan. Sebagian pola gerak dan bentuk anatomi dibagi antarspesies. Belum semua lipatan, aksesori dan pose ekstrem diperiksa. Kontak telapak pada lereng dan penghalang kain bersifat pendekatan. Tangan orang pertama menggunakan model terpisah. Tubuh manusia memakai kulit dan tekstil bertekstur. Material, lingkungan, efek serta animasi tetap memiliki unsur stilisasi. Tidak ada integrasi DLSS. Kualitas otomatis mengatur resolusi dan lingkungan sambil mempertahankan geometri karakter penuh, yang sangat berat pada perangkat terbatas.
+Pengujian ini memakai Python 3.12, Playwright 1.62 dan Chromium 143 dengan SwiftShader. Skrip `run` menggunakan `MUSON_CHROME` bila tersedia, lalu Chromium cloud di `/workspace/scratch/browser/chromium`, atau Chromium Playwright. Pada mesin pengembangan baru gunakan `python -m pip install playwright` dan `python -m playwright install chromium`. Mode uji hanya untuk berkas lokal tepercaya.
+
+`npm test` menjalankan build, pemeriksaan aset, simulasi, cerita dan pembanding kamera. Untuk mereproduksi bukti selengkapnya jalankan perintah di bawah setelah build. Perintah ini memperbarui hasil di `test/muson`. Gunakan salinan kerja terpisah jika perlu mempertahankan bukti. Jangan mengarahkan keluaran ke `test/hd`, yang menyimpan revisi awal.
+
+```bash
+set -e
+logs=test/muson
+mkdir -p "$logs"
+blender -b -t 2 --python-exit-code 1 --python art/hd/validate_blends.py > "$logs/validate.log" 2>&1
+SOLO=test/gallery bash run test/rigs.py mob full > "$logs/finalrigs.log" 2>&1
+SOLO=test/standalone bash run test/recheck.py > "$logs/recheck.log" 2>&1
+SOLO=test/rigmove bash run test/rigmove.py > "$logs/rigmove.log" 2>&1
+SOLO=test/compare_only bash run test/compare.py > "$logs/compare.log" 2>&1
+SOLO=test/duels_only bash run test/starters.py > "$logs/starters.log" 2>&1
+SOLO=test/restore_only PAGI=1 bash run test/restore.py > "$logs/restore.log" 2>&1
+SOLO=test/release_only PAGI=1 bash run test/profile3.py > "$logs/profile.log" 2>&1
+SOLO=test/story_only bash run test/storyhd.py > "$logs/story.log" 2>&1
+old=$(mktemp -d)
+git show fb66e5a:output/JejakMuson.html > "$old/JejakMuson.html"
+SOLO=test/backup bash run test/progress.py "$old/JejakMuson.html" > "$logs/progress.log" 2>&1
+SUITE=1 node build.cjs
+bash run test/check_area.py > "$logs/area.log" 2>&1
+bash run test/audit_motion.py > "$logs/audit.log" 2>&1
+bash run test/checkplay.py > "$logs/checkplay.log" 2>&1
+python test/metrics.py
+python test/ledger.py
+SOLO=test/atlas_only PAGI=1 bash run test/sheets.py > "$logs/sheets.log" 2>&1
+```
+
+Setiap sesi browser memakai profil baru tanpa jaringan. `SOLO` menentukan direktori untuk salinan distribusi. `SUITE=1` membuat `test/suite.html` terpisah dengan akses internal untuk simulasi. `test/storyhd.py` menguji antarmuka distribusi dengan panggilan gambar dimatikan. Abaikan angka FPS yang tercetak di log cerita. `test/profile3.py` menunggu pembacaan piksel untuk satu sampel per keadaan. Untuk target perangkat, ukur secara terpisah pada perangkat fisik dengan render normal setelah pemanasan.
+
+Di galeri, hitungan per model mengecualikan garis rig, kisi, rambut nonaktif dan bayangan. Hitungan satu frame memasukkan latar serta geometri tertutup yang dikirim ke GPU. Jumlah tulang mencakup seluruh hierarki. Kolom berbobot menghitung sendi berbeda yang memiliki bobot positif. Menggerakkan sampel verteks membuktikan pengaruh, sedangkan kewajaran gerak harus ditinjau pada pose sebenarnya.
+
+## Pengukuran di perangkat fisik
+
+Gunakan [frames.js](test/frames.js) sebagai cuplikan di konsol pengembang pada browser yang membuka HTML rilis. Jalankan saat menjelajah atau berduel. Pertahankan tab aktif di wilayah yang sama. Skrip melewatkan 60 frame pemanasan dan mencatat 300 selang `requestAnimationFrame` tanpa memanggil `readPixels`. Objek JSON keluaran memuat median, p95, FPS efektif, viewport, GPU jika tersedia, cuaca, perubahan resolusi dan beban gambar. Perubahan adegan atau pembukaan menu membatalkan pengukuran. Catat juga hash, model perangkat, driver, status daya dan suhu. Simpan hasil terpisah untuk dermaga pagi, kebakaran saat petir dan duel. Perhitungan statistik telah diuji dengan interval sintetis. Pengukuran pada GPU fisik masih diperlukan.

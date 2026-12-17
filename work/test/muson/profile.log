@@ -1,0 +1,22 @@
+start 20.03 f8205377a88a6c1815951765f6f5e2db1d17dfd5299dc9da0c1b24707d8cd214 [2791416, 2791416, {'Aruna · 422': 1506828, 'Riaksa · 887': 1284584}, True, 'vh'] []
+["roam", 15527342, 15527342, 39415, {"Medan": 1094816, "Permukaan air \u00b7 18": 1065800, "tower \u00b7 3154": 1231168, "Anyara \u00b7 10846": 1227624, "Pelipi \u00b7 10458": 1486752, "Lantai dermaga \u00b7 5247": 1112832, "Genteng \u00b7 5256": 1044288, "Aruna \u00b7 9796": 1506828, "Riaksa \u00b7 10260": 1284584, "Nara \u00b7 11444": 1438912}, 238, "running", 0]
+perangkat ['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.7499.0 Safari/537.36', 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 844, 390, 701, 324, 1, 0.83, 92161, 8.25, {'frame': 2, 'calls': 329, 'triangles': 15527342, 'points': 0, 'lines': 0}, {'geometries': 238, 'textures': 17}]
+desa 15527342 39415 running 0
+mem {'usedSize': 22381436, 'totalSize': 23007232, 'embedderHeapUsedSize': 1036368, 'backingStorageSize': 542156070}
+["roam", 9051970, 9051970, 21519, {"Medan": 646872, "Salira \u00b7 25576": 1236600, "Pijana \u00b7 25885": 1448984, "tower \u00b7 21471": 1231168, "Aruna \u00b7 24762": 1506828, "Riaksa \u00b7 25225": 1284584, "Ranggas \u00b7 25423": 1295744}, 336, "running", 5]
+perangkat ['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.7499.0 Safari/537.36', 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 844, 390, 701, 324, 1, 0.83, 92161, 10.002777777777778, {'frame': 3, 'calls': 307, 'triangles': 9051970, 'points': 384, 'lines': 234}, {'geometries': 336, 'textures': 17}]
+hutan 9051970 21519 running 5
+mem {'usedSize': 15536892, 'totalSize': 16355328, 'embedderHeapUsedSize': 1133416, 'backingStorageSize': 585761251}
+mem {'usedSize': 17566032, 'totalSize': 18976768, 'embedderHeapUsedSize': 998872, 'backingStorageSize': 659853153}
+mem {'usedSize': 17713516, 'totalSize': 18452480, 'embedderHeapUsedSize': 981640, 'backingStorageSize': 659853153}
+mem {'usedSize': 17779144, 'totalSize': 18714624, 'embedderHeapUsedSize': 931064, 'backingStorageSize': 659853153}
+mem {'usedSize': 17859216, 'totalSize': 19238912, 'embedderHeapUsedSize': 966120, 'backingStorageSize': 659853153}
+mem {'usedSize': 17809836, 'totalSize': 18714624, 'embedderHeapUsedSize': 973016, 'backingStorageSize': 659853153}
+mem {'usedSize': 17819296, 'totalSize': 18976768, 'embedderHeapUsedSize': 1067160, 'backingStorageSize': 659853153}
+["roam", 15608734, 15608734, 23911, {"Medan": 1094816, "Permukaan air \u00b7 18": 1065800, "Anyara \u00b7 84808": 1227624, "Pelipi \u00b7 84420": 1486752, "Lantai dermaga \u00b7 80858": 1112832, "Genteng \u00b7 80867": 1044288, "tower \u00b7 78765": 1231168, "Aruna \u00b7 83758": 1506828, "Suri \u00b7 83990": 1521744, "Riaksa \u00b7 84222": 1284584}, 295, "running", 1]
+["roam", 15608734, 15608734, 13481, {"Medan": 1094816, "Permukaan air \u00b7 18": 1065800, "Anyara \u00b7 84808": 1227624, "Pelipi \u00b7 84420": 1486752, "Lantai dermaga \u00b7 80858": 1112832, "Genteng \u00b7 80867": 1044288, "tower \u00b7 78765": 1231168, "Aruna \u00b7 83758": 1506828, "Suri \u00b7 83990": 1521744, "Riaksa \u00b7 84222": 1284584}, 295, "running", 1]
+["duel", 14177234, 14177234, 11685, {"Medan": 1087374, "Permukaan air \u00b7 18": 1065800, "Pelipi \u00b7 85527": 1486752, "Lantai dermaga \u00b7 80858": 1112832, "Genteng \u00b7 80867": 1044288, "tower \u00b7 78765": 1231168, "Aruna \u00b7 83758": 1506828, "Suri \u00b7 83990": 1521744, "Riaksa \u00b7 85408": 1284584}, 299, "running", 1]
+perangkat ['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.7499.0 Safari/537.36', 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 844, 390, 701, 324, 1, 0.83, 92161, 10.002777777777778, {'frame': 6, 'calls': 255, 'triangles': 14177234, 'points': 0, 'lines': 0}, {'geometries': 299, 'textures': 21}]
+duel 14177234 11685 running 1
+mem {'usedSize': 18387288, 'totalSize': 19238912, 'embedderHeapUsedSize': 1168728, 'backingStorageSize': 553653569}
+network ['file:///workspace/asset/work/test/release_only/JejakMuson.html'] errors [] []

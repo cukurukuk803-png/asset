@@ -22,8 +22,8 @@ with (hd/'model.tsv').open('w') as f:
    row=motion[name];assert row['errors']==0 and row['rig']==bone and row['weighted']==weighted
    assert 100<=weighted<=bone<=400
    src=source.get(name,{})
-   out.writerow([row['id'],name,tri,bone,weighted,row['vertices'],row['moved'],src.get('mesh_triangles',''),src.get('weighted_source','')])
-  else:out.writerow(['',name,tri,'','','','','',''])
+   out.writerow([row['id'],name,tri,bone,weighted,row['vertices'],row['moved'],src.get('mesh_triangles','—'),src.get('weighted_source','—')])
+  else:out.writerow(['',name,tri,'—','—','—','—','—','—'])
 print(sha,game.stat().st_size,'bytes',game.stat().st_size/1048576,'MiB')
 print(len(motion),'models',sum(row['vertices'] for row in motion.values()),'weighted vertices')
 for k in ['rig','weighted','moved']:print(k,min(row[k] for row in motion.values()),max(row[k] for row in motion.values()))

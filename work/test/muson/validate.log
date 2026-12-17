@@ -1,0 +1,15 @@
+EVAL {'name': 'Aruna', 'mesh_triangles': 1437664, 'nonzero': 1437664, 'bones': 163, 'weighted_source': 102, 'vertices': 727055}
+EVAL {'name': 'Nara', 'mesh_triangles': 1402880, 'nonzero': 1402880, 'bones': 163, 'weighted_source': 102, 'vertices': 703281}
+EVAL {'name': 'Suri', 'mesh_triangles': 1484960, 'nonzero': 1484960, 'bones': 163, 'weighted_source': 102, 'vertices': 747790}
+EVAL {'name': 'Riaksa', 'mesh_triangles': 1284584, 'nonzero': 1284584, 'bones': 106, 'weighted_source': 106, 'vertices': 644534}
+EVAL {'name': 'Ranggas', 'mesh_triangles': 1295744, 'nonzero': 1295744, 'bones': 141, 'weighted_source': 141, 'vertices': 649678}
+EVAL {'name': 'Sembilu', 'mesh_triangles': 1327368, 'nonzero': 1327368, 'bones': 106, 'weighted_source': 106, 'vertices': 665244}
+Blender 4.3.2
+Read blend: "/workspace/asset/work/art/hd/Aruna.blend"
+Read blend: "/workspace/asset/work/art/hd/Nara.blend"
+Read blend: "/workspace/asset/work/art/hd/Suri.blend"
+Read blend: "/workspace/asset/work/art/hd/Riaksa.blend"
+Read blend: "/workspace/asset/work/art/hd/Ranggas.blend"
+Read blend: "/workspace/asset/work/art/hd/Sembilu.blend"
+
+Blender quit
