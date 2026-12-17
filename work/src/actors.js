@@ -26,16 +26,20 @@ function beast(id){
 function placePet(o,p,t=sim,speed=0,act=0){
  if(!o)return;let s=o.userData.body
  o.position.copy(at(p));o.rotation.y=PI-p.dir;o.scale.setScalar((p.pet?.form?1.2:1)*(p.pet?.mark?1+(p.pet.mark%9-4)*.012:1))
- s.position.y=(s.userData.flying?.42+.12*sin(4*t):.025)+abs(sin(t*7))*.042*speed
- s.rotation.x=.066*sin(4*t)-act*.45;s.rotation.z=sin(5*t)*.036
+ s.position.y=(s.userData.flying?.42+.12*sin(4*t):.012)+abs(sin(t*7))*.042*speed
+ s.rotation.x=.026*sin(4*t)-act*(o.userData.id===5?.12:.31);s.rotation.z=sin(5*t)*.036
  s.userData.fins?.forEach((f,i)=>f.rotation.z=(i?1:-1)*(.3+sin(t*8)*.67))
  for(let i of [-1,1]){let h=i<0?'L':'R';pose(s,'leg'+h,i*sin(t*9)*speed*.32);pose(s,'arm'+h,-i*sin(t*9)*speed*.29-act);pose(s,'fin'+h,0,sin(t*5)*.19,i*.12*sin(t*3));size(s,'eye'+h,1,t%3.1<.13?.055:1,1)}
+ if(o.userData.id===5){
+  let heat=s.userData.mats.hot;heat.emissive.set(0xff5516);heat.emissiveIntensity=act*2.5+(p.burn>sim?.9:0)
+ }
+ s.userData.fold=p.watch&&p.phase>.7&&p.phase<5.75?1:0
  if(s.userData.motion)wildMotion(s,t,speed,act);else rippleRig(s,t,speed,act)
  pose(s,'tail',.1,sin(t*4)*.35)
  if(p.pet?.form&&!o.userData.crown){o.userData.crown=piece(s,'ring',0xffd277,0,1.23,0,.62,.62,.62,1.34,0,0,false)}
  if(p.dodge>sim){s.rotation.z+=sin((p.dodge-sim)*13)*.58;s.position.y+=.21}
  if(p.jump>sim)s.position.y+=sin((p.jump-sim)*8.72)*1.23
- if(p.pet?.id===13&&p.watch&&p.phase>.7&&p.phase<5.75){s.rotation.z+=.085;s.position.y-=.23}
+ if(p.pet?.id===13&&p.watch&&p.phase>.7&&p.phase<5.75){s.rotation.z+=.06;s.position.y-=.009}
  o.userData.shadow.position.y=.027
 }
 function rareHour(id){return night&&(cave(id)||weather!==0||hour>=21||hour<2)}
@@ -97,7 +101,7 @@ function updateActors(){
  if(battle){
  let {me,enemy}=battle
  for(let a of [me,enemy])a.o.visible=true;for(let a of [me,enemy])placePet(a.o,a,sim,a.speed||0,a.cast?sin(clamp((sim-a.cast.start)/a.cast.m.prep)*PI)*.82:0)
- if(duel){center=at(me,.82);distCam=4.3;side=.07;if(battle.lock){camYaw=angle(me,enemy);yaw=camYaw}}
+ if(duel){let id=me.pet.id;center=at(me,id===9||id===120?1.03:.82);distCam=id===120||/pari/.test(S[id].form)?5.1:4.3;side=.07;if(battle.lock){camYaw=angle(me,enemy);yaw=camYaw}}
  }
  let want,look=V(sin(camYaw),0,-cos(camYaw)),right=V(cos(camYaw),0,sin(camYaw)),pov=aim?.095:pitch
  if(show){

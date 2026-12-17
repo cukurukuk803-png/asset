@@ -12,12 +12,12 @@ function buildLights(){
  vec2 loc=vec2(.454,.539)+(p-.5)*vec2(.342,.39);
  vec3 c=texture2D(bay,loc,1.15).rgb;
  float daylight=smoothstep(.05,1.,v.x);
- vec3 warm=vec3(1.,.58,.29)*.57*exp(-length((v-vec2(.83,.63))*vec2(1.25,1.))*4.);
- c=mix(vec3(.0017,.013,.02),c*vec3(.78,.96,1.04)+warm,.09+.91*daylight);
- c*=.78+.22*(1.-smoothstep(.4,.76,distance(v,vec2(.6,.61))));
+ vec3 warm=vec3(1.,.58,.29)*.98*exp(-length((v-vec2(.91,.53))*vec2(1.25,1.))*4.);
+ c=mix(vec3(.002,.009,.012),c*vec3(.86,.79,.69)+warm,.036+.964*daylight*daylight);
+ c*=.56+.44*(1.-smoothstep(.4,.76,distance(v,vec2(.6,.61))));
  c*=.6+.4*smoothstep(.0,.22,v.y);
  vec2 u=v-vec2(.31,.53);u.x*=ratio;
- vec3 ground=mix(vec3(.008,.022,.039),vec3(.065,.205,.206),exp(-dot(u,u)*2.1));
+ vec3 ground=mix(vec3(.006,.014,.018),vec3(.143,.18,.18),exp(-dot(u,u)*2.1));
  float y=abs(v.y-.086);
  ground+=.06*exp(-y*7.);
  c=mix(c,ground,studio);
@@ -35,7 +35,7 @@ function showroom(id=inspectionId,reset=true){
  }
  if(reset){rotate=-.24;tilt=.04;zoom=1;photoPan=.5}
  let label=catalogKey(id),t=0,bcount=inspectSkin(inspection.userData.body)
- inspection.userData.body.traverse(n=>{if(n.isMesh&&!n.userData.wire){for(let p=n;p;p=p.parent)if(!p.visible&&p!==inspection&&p!==actorRoot)return;t+=n.geometry.index.count/3}})
+ inspection.userData.body.traverse(n=>{if(n.isMesh&&!n.userData.wire){for(let p=n;p;p=p.parent)if(!p.visible&&p!==inspection&&p!==actorRoot)return;t+=(n.geometry.index?.count??n.geometry.attributes.position.count)/3}})
  $('layer').innerHTML='<div class="viewer"><div class="spread">'+btn('‹ Kembali','leaveHD')+'<span class="kicker">Galeri 3D</span></div><div class="stack control"><h2>'+label+'</h2><b>'+formatTri(t)+' segitiga model</b>'+(!bcount.total?'':'<small id="boneCount">'+bcount.total+' tulang • '+bcount.weighted+' berbobot</small>')+'<small>Seret untuk memutar • cubit atau gulir untuk detail</small>'+row(btn('‹','browse:-1'),'<select id="photoList">'+Array.from({length:126},(_,j)=>j===0?0:j===1?1:j===2?5:j===3?9:j===4?-1:j===5?-2:j<9?3-j:S.slice(1).filter(x=>!names[x.id])[j-9].id).map(k=>'<option value="'+k+'" '+(k===id?'selected':'')+'>'+catalogKey(k)+'</option>').join('')+'</select>',btn('›','browse:1'))+row(btn('Utuh','wideHD'),btn(studySites[id]?'Detail':'Wajah','closeHD'),btn('−','minus'),btn('+','plus'),btn('☼','light'),btn('Kisi','wireHD'),bcount.total?btn('Rig','rigHD'):'')+row(bcount.total?btn('Gerak','moveHD'):'','<small id="meshCount"></small>')+'</div></div>'
  $('photoList').onchange=e=>showroom(+e.target.value)
  snap=true;photoDirty=true
@@ -51,15 +51,16 @@ function stageLighting(){
  }
  backDrop.visible=show;world.visible=!show;sky.visible=!show
  if(!show){if(heroTitle){clearObj(heroTitle);heroTitle=null}sea.visible=(!cave(A.id)||A.id===27)&&player.y-sea.position.y<70}
- heroLight.intensity=show?1.54:.58;rimLight.intensity=show?3.96:.81;studioLight.intensity=show?1.76:.41
- if(!show){for(let e of effects)e.o.visible=true;return}
+ heroLight.intensity=show?1.2:.26;rimLight.intensity=poster?4.4:show?1.3:.34;studioLight.intensity=show?1.02:.12
+ if(!show){rimLight.color.set(0xffc06f);studioLight.color.set(0x92e9ff);for(let e of effects)e.o.visible=true;return}
  portLight.intensity=fireLight.intensity=0
  rain.visible=sea.visible=false
  for(let e of effects)e.o.visible=false
  backDrop.material.uniforms.ratio.value=cam.aspect;backDrop.material.uniforms.studio.value=poster?0:1
  scene.fog.density=0;hemi.intensity=1.5;hemi.color.set(0xe1f6ff);hemi.groundColor.set(0x9d7378)
- sun.position.copy(at(player)).add(V(-3,5,4));sun.color.set([0xffedda,0x99cfff,0xffab66][settingsLight]);sun.intensity=1.56
- heroLight.color.set([0xffe5c2,0xa7dcff,0xffcb94][settingsLight])
+ sun.position.copy(at(player)).add(V(-3,5,4));sun.color.set([0xfffaf4,0x99cfff,0xffab66][settingsLight]);sun.intensity=1.56
+ if(!poster&&settingsLight===0){rimLight.color.set(0xffffff);studioLight.color.set(0xffffff);hemi.color.set(0xffffff);hemi.groundColor.set(0xa29f9a)}else{rimLight.color.set(0xffc06f);studioLight.color.set(0x92e9ff)}
+ heroLight.color.set([0xfff8ee,0xa7dcff,0xffcb94][settingsLight])
  let portrait=innerHeight>innerWidth,base=at(player),offset=0,dist=3,fov=35,elev=.05,cx=0,center=base.clone()
  for(let w of wild)w.o.visible=false
  npc.visible=false;avatar3.visible=poster||mode==='edit';boat3.visible=false;if(partner)partner.visible=false
@@ -67,12 +68,12 @@ function stageLighting(){
  hand.visible=false;if(poster){
  if(!heroTitle)heroTitle=beast(1)
  let s=portrait?.82:1,n=cam.aspect
- let X=portrait?-.067:.137*n
- avatar3.position.copy(base).add(V(X,0,0));avatar3.rotation.y=-.51;avatar3.userData.body.rotation.set(.025,-.04,.005);pose(avatar3.userData.body,'head',-.022,.204,-.026)
+ let X=portrait?.07:.189*n
+ avatar3.position.copy(base).add(V(X,0,0));avatar3.rotation.y=-.38;avatar3.userData.body.rotation.set(0,0,0);pose(avatar3.userData.body,'head',.068,.049,-.058)
 
- let r=heroTitle;r.visible=true;r.position.copy(base).add(V(X+(portrait?.144:.164),1.076,.278));r.rotation.y=-.95;r.rotation.z=.044;r.scale.setScalar(.396*s);r.userData.shadow.visible=false
- for(let i of ['L','R'])pose(r.userData.body,'fin'+i,-.04,.073)
- center.y+=portrait?1.16:1.345;dist=portrait?3.14:1.91;elev=.012
+ let r=heroTitle;r.visible=true;r.position.copy(base).add(V(X-.043,1.091,.357));r.rotation.y=-1.19;r.rotation.z=.044;r.scale.setScalar(.338*s);r.userData.shadow.visible=false
+ for(let i of ['L','R']){pose(r.userData.body,'fin'+i,-.04,.073);pose(r.userData.body,'arm'+i,-.078,0,i==='R'?.14:-.14)}
+ center.y+=portrait?1.04:1.368;dist=portrait?2.85:1.61;elev=.012
  }else{
  let subject=gaze?inspection:mode==='edit'?avatar3:preview,pet=gaze?inspectionId>0:mode==='choose'
  let id=gaze?inspectionId:chosen

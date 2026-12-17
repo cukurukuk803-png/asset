@@ -129,7 +129,7 @@ function task(){
  if([1,2,5,6,26,30].includes(id)&&!taskIds().includes(id)||id==26&&g.stage===4||id==30&&g.stage===7)return tell(goal())
  if(dist(A,player)>17)return tell('Kembali ke penanda pos untuk berinteraksi.')
  if(id===26||id===30&&g.stage===8||id===8||id===28){puzzle=[];return puzzleMenu()}
- if(id===5&&!g.flags.kanal){close();g.flags.kanal=true;save();return tell('Pintu barat terbuka. Lanjutkan ke pintu timur.')}
+ if(id===5&&!g.flags.kanal){close();g.flags.kanal=true;location();save();return tell('Pintu barat terbuka. Lanjutkan ke pintu timur.')}
  if([2,5,6].includes(id)){
  let choices={2:['Penjaga selamat di punggung batu','Koridor rusa kembali hijau'],5:['Pembibitan mendapat air','Rawa satwa kembali basah'],6:['Warga tiba dengan perahu','Koloni lolos lewat gua']}[id]
  open('pilih',A.name,'<p>'+A.hint+'</p>'+choices.map((x,i)=>btn(x,'solve:'+i,'',id===6&&i===1&&!tide)).join('')+'<small>Jalur yang dipilih akan tercatat hingga epilog.</small>')

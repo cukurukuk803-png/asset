@@ -62,5 +62,5 @@ for name in ['Aruna','Nara','Suri','Riaksa','Ranggas','Sembilu']:
     turn(b,q);b.keyframe_insert(data_path='rotation_quaternion',frame=fr)
  if arm.animation_data:arm.animation_data.action.name=name+' | Uji gerak'
  scene.frame_set(1)
- bpy.ops.wm.save_as_mainfile(filepath=str(here/(name+'.blend')),compress=True)
-json.dump(rows,open(here/'../../test/hd/blender-check.json','w'),indent=1)
+ if '--write-preview' in __import__('sys').argv:bpy.ops.wm.save_as_mainfile(filepath=str(here/(name+'.blend')),compress=True)
+json.dump(rows,open(here/'../../test/muson/blender-check.json','w'),indent=1)

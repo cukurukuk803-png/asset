@@ -147,7 +147,7 @@ function hud(){
  $('reticle').hidden=!aim
  let degree=(round(atan2(wind.x,wind.z)*180/PI)+360)%360
  put('tl','<div class="plate"><strong>'+A.name+'</strong> · '+timeText()+'<br>'+weathers[weather]+' '+temp+'°  <em style="display:inline-block;transform:rotate('+degree+'deg)">↑</em> '+round(wind.speed)+' m/s · '+['U','TL','T','TG','S','BD','B','BL'][((round(yaw*4/PI)%8)+8)%8]+'</div>')
- put('tr',(b?btn(b.lock?'◎ Kunci':'Bidik bebas','lock')+(b.w?btn('Mundur','flee'):''):btn('Peta','map')+btn('Tas','bag')+btn('Jurnal','journal'))+btn('Ⅱ','pause'))
+ put('tr',(b?btn(b.lock?'◎ Kunci':'Bidik bebas','lock')+(b.w?btn('Mundur','flee'):''):btn(glyph('map')+'<span>Peta</span>','map')+btn(glyph('bag')+'<span>Tas</span>','bag')+btn(glyph('journal')+'<span>Jurnal</span>','journal'))+btn(glyph('pause')+'<span>Jeda</span>','pause'))
  put('goal',b?'':'<div class="plate"><em>'+(extremeWind?'⚠ Angin ekstrem • cari atap atau gua':chapter())+'</em><br>'+goal()+'</div>')
  let target=!aim&&!b&&objective()||(!b&&mark?Z[mark]:w&&!b?w:null)
  if(target){let v=at(target,1.72).project(cam),el=$('mark');el.style.left=clamp((v.x+1)/2,.12,.87)*100+'%';el.style.top=clamp((1-v.y)/2,.17,.86)*100+'%';put('mark',v.z>1?'':(target.name||target.watch&&S[target.pet.id].name||'Jejak')+' · '+round(dist(target,p))+' m<i>◇</i>')}else put('mark','')

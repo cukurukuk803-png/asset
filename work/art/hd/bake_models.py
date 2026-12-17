@@ -10,6 +10,7 @@ rawPalette=palette.copy()
 bones={};parts=[]
 def convert(a):return (a[0],-a[2],a[1])
 exec((here/'fauna.py').read_text())
+exec((here/'membrane.py').read_text())
 def generate(k):
  b.ops.wm.read_factory_settings(use_empty=True)
  name=['Aruna','Nara','Suri','Riaksa','Ranggas','Sembilu'][k]
@@ -57,6 +58,24 @@ def generate(k):
    detail+=.003*np.sin(a*78+np.sin(11*h)*3.6)*np.cos(90*h)
    if k==4: detail+=.005*np.sin(78*a+d*4)
    if k==5: detail+=.006*np.sin(46*a+np.cos(d*18)*1.7)
+  # Punggung, bahu dan pelipis. Gunakan koordinat lokal sebelum rotasi.
+  if k==3 and bone=='head' and c in ('blue','petrol') and size[0]>.2:
+   front=np.maximum(0,vz)
+   vx*=1+.11*front-.07*h
+   h+=.17*np.exp(-((abs(vx)-.61)**2+(vz-.54)**2)*19)*np.maximum(0,h)
+   h-=.13*front**2
+  if bone in ('chest','base') and k in (3,4):
+   vx*=1+(.162 if k==4 else .115)*np.exp(-(vz-.42)**2*6)-.18*np.maximum(0,-vz)**2
+   h+=.078*abs(vx)**2+.037*np.cos(13*vz)*np.maximum(0,h)
+  if k==4 and bone.startswith('plate'):
+   vx*=1+.42*vz
+   h+=.28*(1-abs(vx))**2-.54*vz**2+.046*np.cos(19*vx+vz*3)
+  if k==5 and bone in ('base','chest'):
+   ridge=np.cos(24*(vz if bone=='base' else h))
+   vx*=1+.071*ridge
+   if bone=='base':h+=.064*ridge+.16*vz**2
+   else:vz*=1+.052*ridge
+  if k==5 and bone.startswith('eye') and c=='copper':detail=.021*np.cos(48*a+np.sin(d*46))*np.cos(53*d)
   vec=np.array([vx,h,vz]).T*(1+(detail*f)[:,None])
   w=(vec*size)@rot.T+center
   shade=np.ones(len(a))
@@ -118,7 +137,8 @@ def generate(k):
  d=np.concatenate(raw).T
  data=np.stack([d.astype('u1'),(d>>8).astype('u1')]).tobytes()+np.concatenate(ao).tobytes()
  info={'name':name,'bones':bones,'palette':palette,'chunks':chunks,'count':len(actual),'triangles':int(good)}
+ info['activeTri']=info['triangles']+sails(k,rig,name)
  Path(name+'.json').write_text(json.dumps(info,separators=(',',':')))
  Path(name+'.mesh.gz').write_bytes(gzip.compress(data,compresslevel=5,mtime=0))
  b.ops.wm.save_as_mainfile(filepath=str(here/(name+'.blend')),compress=True)
-for ki in ([5] if '--last' in sys.argv else [3,4,5]):generate(ki)
+for ki in ([3] if '--first' in sys.argv else [5] if '--last' in sys.argv else [3,4,5]):generate(ki)

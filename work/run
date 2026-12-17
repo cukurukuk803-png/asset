@@ -1,2 +1,3 @@
+if [ -x /workspace/scratch/browser/chromium ]; then export MUSON_CHROME="${MUSON_CHROME:-/workspace/scratch/browser/chromium}"; fi
 if [ -d "$PWD/browsers" ]; then export PLAYWRIGHT_BROWSERS_PATH="$PWD/browsers"; fi
 python3 -u "$@"

@@ -1,7 +1,7 @@
 """Aggregate measured values. Run after exporting and testing the distribution."""
 from pathlib import Path
 import json,hashlib,csv
-work=Path(__file__).resolve().parent;hd=work/'hd'
+work=Path(__file__).resolve().parent;hd=work/'muson'
 game=work.parent.parent/'output'/'JejakMuson.html'
 sha=hashlib.sha256(game.read_bytes()).hexdigest()
 read=lambda f:json.loads((hd/f).read_text())
@@ -13,7 +13,7 @@ assert sha in (hd/'finalrigs.log').read_text() and 'errors [] []' in (hd/'finalr
 for f in ['standalone','release_only']:
  assert hashlib.sha256((work/f/game.name).read_bytes()).hexdigest()==sha
 with (hd/'model.tsv').open('w') as f:
- out=csv.writer(f,delimiter='\t')
+ out=csv.writer(f,delimiter='\t',lineterminator='\n')
  out.writerow(['ID','Nama','Segitiga WebGL galeri','Tulang','Berbobot dalam game','Verteks skinned','Indeks dengan sampel bergerak','Segitiga Blender','Berbobot Blender'])
  for name,tri,*extra in gal:
   assert tri>1000000

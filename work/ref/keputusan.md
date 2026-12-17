@@ -17,3 +17,7 @@ MakeHuman menyediakan rangka, basis manusia, target proporsi, pakaian, mata, ram
 - https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/lake_pier.jpg
 
 Panorama Lake Pier karya Alexander Scholten dari Poly Haven, lisensi CC0, menjadi latar menu pembuka. Latar Small Harbour Sunset dan Secluded Beach ikut dibandingkan dan tidak masuk distribusi. Berkas sumber dan metadata disimpan di art/anatomy. Semua aset runtime dimuat dari salinan lokal yang tertanam.
+
+## Edisi Muson
+
+Permukaan sirip, selaput, sayap, pelat, pakaian tambahan, peralatan, ornamen antarmuka, bunyi langkah dan tekstur prosedural baru dibuat untuk proyek ini. Bentuk mengikuti uraian habitat dan spesies di PROMPT_UPGRADE_3D.md, dengan sumber karakter dan panorama CC0 yang sama. Tidak ada unduhan aset baru saat bermain. Modul GLTFLoader dan BufferGeometryUtils berasal dari paket Three.js berlisensi MIT yang sudah disertakan. Chromium untuk uji hanya ada di mesin pengembangan.

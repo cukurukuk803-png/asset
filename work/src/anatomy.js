@@ -3,7 +3,7 @@ const textile={}
 async function preloadTextures(){
  const loader=new T.TextureLoader()
  await Promise.all(Object.entries(DATA.maps).map(async ([name,b64])=>{
- let tex=await loader.loadAsync('data:image/webp;base64,'+b64);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;tex.wrapS=tex.wrapT=T.RepeatWrapping;textile[name]=tex
+ let tex=await loader.loadAsync('data:image/webp;base64,'+b64);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;tex.wrapS=tex.wrapT=T.RepeatWrapping;textile[name]=tex;delete DATA.maps[name]
  }))
 }
 function humanLoad(key){
@@ -53,22 +53,24 @@ function fabric(key,tag,tex){
  transformed.xz*=1.+bend.w*smoothstep(1.54,1.69,position.y);
  `:''}
  `)
- if(tag==='coat')sh.fragmentShader='varying vec3 rest;uniform vec3 tint,pants;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ if(tag==='coat'){sh.uniforms.damp=dampness;sh.uniforms.threads={value:grainMap()};sh.fragmentShader='varying vec3 rest;uniform float damp;uniform sampler2D threads;uniform vec3 tint,pants;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  float top=smoothstep(.872,.942,rest.y);
  float lum=dot(diffuseColor.rgb,vec3(.22,.53,.25));
  vec3 pigment=mix(pants,tint,top);
  float seam=smoothstep(.904,.91,rest.y)*(1.-smoothstep(.928,.932,rest.y));
- diffuseColor.rgb=lum*mix(pigment*3.2,vec3(.45,.29,.19),seam);
- `)
+ float fibre=texture2D(threads,rest.xy*4.+rest.z*1.27).r;
+ float wear=smoothstep(.26,.49,abs(rest.x))*smoothstep(.88,1.18,rest.y);
+ diffuseColor.rgb=lum*mix(pigment*3.45,vec3(.45,.29,.19),seam)*(.76+.5*fibre+.34*wear)*(1.-.25*damp);
+ `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor-=.32*damp;')}
  if(tag==='hair')sh.fragmentShader='varying vec3 rest;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
  float locks=rest.x*1700.+300.*rest.y+sin(rest.y*8.)*61.+(rest.z-.12)*1260.;
  float strands=.25*sin(locks)+.196*sin(1.48*locks)+.08*sin(locks*3.14);
- diffuseColor.rgb*=1.+strands;
+ diffuseColor.rgb*=.85+strands;
  roughnessFactor+=.13*strands;
  `)
  if(tag==='skin')sh.fragmentShader='varying vec3 rest;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
  float skinGrain=fract(sin(dot(floor(rest*3100.),vec3(41.32,71.1,92.9)))*4577.2);
- roughnessFactor+=.12*(skinGrain-.5);
+ roughnessFactor+=.08*(skinGrain-.5)-.07*smoothstep(.12,.18,rest.z);
  `)
  }
  }
@@ -84,13 +86,13 @@ function bindModel(key){
  }
  root.updateMatrixWorld(true)
  let skeleton=new T.Skeleton(Object.values(bones))
- for(let {col,geom,tex} of denseLoad(key)){
- let mat=mats[col]||(mats[col]=human?fabric(key,col.startsWith('hair')?'hair':col,tex):silk('#'+def.palette[col],col))
- if(!human)mat.roughness=col=='jet'?.09:key=='Riaksa'?.34:col=='rock'?.62:.55
+ for(let {col,geom,tex,color} of [...denseLoad(key),...(surfaces.get(key)||[])]){
+ let mat=mats[col]||(mats[col]=color?membrane(key,color):human?fabric(key,col.startsWith('hair')?'hair':col,tex):silk('#'+def.palette[col],col))
+ if(!human&&!color)mat.roughness=col=='jet'?.09:key=='Riaksa'?.34:col=='rock'?.62:.55
  let mesh=new T.SkinnedMesh(geom,mat);mesh.boundingSphere=geom.boundingSphere.clone();mesh.boundingSphere.radius+=.62;mesh.name=geom.name;mesh.userData.tag=col;if(col==='hairPony'||col==='hairShort')mesh.visible=false;mesh.userData.private=true;mesh.bind(skeleton);root.add(mesh)
  }
  root.name=key;root.userData={bones,mats,human,skeleton}
- if(human)outdoorKit(root)
+ if(human){outdoorKit(root);mats.eyes.roughness=.14;if(mats.lash)mats.lash.color.set(0x644c3f)}
  return observeDraw(root,key)
 }
 function outdoorKit(root){
@@ -104,20 +106,17 @@ function outdoorKit(root){
  bones.spine01.add(bag);bones.head.add(hat);bones.neck01.add(neck)
  for(let k of [bag,hat,neck])k.scale.setScalar(scale)
  let scarf=root.name==='Nara'?0x624834:root.name==='Aruna'?0x92422b:0x38514f
- for(let j=0;j<6;j++){
- let r=.063+.0042*j,x=part(neck,new T.TorusGeometry(r,.011+j*.0012,18,100),scarf,0,-.007-j*.006,.018,'scarf')
- x.rotation.set(1.46-.132*j,.025*j,.035);x.scale.set(1+.018*j,1.045,.87)
- }
- let top=part(hat,new T.SphereGeometry(.112,64,36,0,2*PI,0,PI*.5),0x424534,0,.089,-.006,'cap')
+ fieldKit(root,bag,neck,part,path,scarf)
+ let top=part(hat,new T.SphereGeometry(.119,64,36,0,2*PI,0,PI*.5),0x736045,0,.089,-.006,'cap')
  top.scale.set(1,.88,1.17)
- let brim=part(hat,new T.CylinderGeometry(.162,.166,.009,84),0x424534,0,.09,-.004,'cap');brim.scale.z=1.09
- part(hat,new T.CylinderGeometry(.11,.112,.019,76),0x604326,0,.102,-.005,'leather').scale.z=1.17
- hat.visible=false
+ let brim=part(hat,new T.CylinderGeometry(.181,.184,.009,84),0x736045,0,.09,-.004,'cap');brim.scale.z=1.09
+ part(hat,new T.CylinderGeometry(.119,.121,.021,76),0x382016,0,.102,-.005,'leather').scale.z=1.17
+ travellerHat(hat,part,mats.cap);hat.rotation.z=-.055;hat.rotation.x=-.035;hat.visible=false
  function path(ctrl,r,col,label){
  let curve=new T.CatmullRomCurve3(ctrl.map(a=>V(...a)))
  return part(bag,new T.TubeGeometry(curve,36,r,12,false),col,0,0,0,label)
  }
- bag.visible=root.name==='Aruna';let pack=part(bag,new T.SphereGeometry(1,56,44),0x5f422d,0,-.082,-.184,'bag');pack.scale.set(.171,.24,.099)
+ bag.visible=root.name==='Aruna'
  for(let i of [-1,1]){
  let vec=[[.086*i,-.215,-.18],[.119*i,.08,-.131],[.116*i,.141,-.026],[.128*i,.118,.063],[.13*i,.014,.133],[.138*i,-.117,.123],[.154*i,-.202,.023],[.119*i,-.207,-.162]]
  path(vec,.019,0x614832,'bag')
@@ -129,15 +128,16 @@ function outdoorKit(root){
 function tailor(o,a){
  let {mats:m,hat,bag}=o.userData
  o.scale.set(a.body,a.height,1)
- m.skin.color.set(a.skin).lerp(C(0xffffff),.12)
+ m.skin.color.set(a.skin).lerp(C(0xffffff),.2)
  m.skin.userData.shape.value.set(.8*(a.jaw-1),.6*(a.cheek-1),a.nose-1,a.lip-1)
  for(let mesh of o.children)if(mesh.userData.tag?.startsWith('hair')){
  mesh.visible=mesh.userData.tag===['hair','hairShort','hairPony'][a.style];if(mesh.visible)o.userData.hair=mesh.material
  }
+ for(let i of [0,1])m['strand'+i].color.set(a.hair).lerp(C(0xad8259),i?.135:.028)
  let hair=o.userData.hair||m.hair
  hair.color.set(a.hair).lerp(C(0x8f7657),.064)
  hair.userData.shape.value.set(1-a.length,0,0,.16*(a.texture-1))
- hair.roughness=.55+.5*(a.texture-1)
+ hair.roughness=.68+.5*(a.texture-1)
  m.coat.userData.tint.value.set(a.coat).lerp(C(a.shirt),.089)
  m.coat.userData.pants.value.set(a.pants)
  m.eyes.color.set(a.iris).lerp(C(0xffffff),.55)
@@ -165,17 +165,22 @@ function humanMotion(root,x,z,y,dir,speed,t,duck,br,action){
  pose(o,'upperleg01'+h,stride-(duck?.74:0)-br*.25,0,-i*(.076-br*.23))
  pose(o,'lowerleg01'+h,flex+(duck?1.28:0)+br*.54+(rest?0:cf))
  pose(o,'foot'+h,-.44*stride-.57*flex-(duck?.49:0)-br*.17,0,.054*i)
- let display=mode==='title'&&i>0;let swing=display?-.079:action==='swim'?-1.46+sin(t+i)*1.38:action=='aim'&&i>0?-1.39:action=='throw'&&i>0?-2.12:-.47*s-.47*br
+ let swing=action==='swim'?-1.46+sin(t+i)*1.38:action=='aim'&&i>0?-1.39:action=='throw'&&i>0?-2.12:-.47*s-.47*br
  pose(o,'upperarm01'+h,swing+.08,0,-i*(.565-.1*move-.23*br))
- pose(o,'lowerarm01'+h,display?-1.06:.42-abs(s)*.5-br*(i>0?1.62:.33),0,i>0?-br*.66:0)
- pose(o,'wrist'+h,display?.06:-.14,display?-1.19:-.015*i,-.038*i)
+ pose(o,'lowerarm01'+h,.42-abs(s)*.5-br*(i>0?1.62:.33),0,i>0?-br*.66:0)
+ pose(o,'wrist'+h,-.14,-.015*i,-.038*i)
  for(let f=1;f<=5;f++)for(let n=1;n<=3;n++)pose(o,'finger'+f+'-'+n+h,-.08-.033*f,-.039*i,-.041*i)
  pose(o,'orbicularis03'+h,blink*.62);pose(o,'orbicularis04'+h,-.33*blink)
  pose(o,'eye'+h,.026*cos(sim),.055*sin(sim*1.2))
  }
+ if(mode==='title'&&root===avatar3)cradle(o)
+ let drag=rest?0:clamp(.011*wind.speed*sin(w)+.04*move*sin(t-.7),-.32,.32)
+ o.userData.sash.rotation.z=drag
+ o.userData.sash.rotation.x=rest?0:-.018*wind.speed
+ o.userData.locks.rotation.z=-.45*drag
  if(action==='swim'){o.rotation.x=1.23;o.position.y=.02}
  if(action==='sleep'){o.rotation.x=-PI/2;o.position.y=.28}
- if(root===avatar3&&hand?.visible)for(let i of [0,1])hand.children[i].material.color.set(g.avatar.skin)
+ if(root===avatar3&&hand?.visible)for(let child of hand.children){if(child.material.name==='skin')child.material.color.set(g.avatar.skin);if(child.material.name==='coat')child.material.color.set(g.avatar.coat)}
  root.userData.shadow.position.y=.027+floorAt(x,z)-y
 }
 function rippleRig(o,t,move,act){
@@ -193,5 +198,17 @@ function rippleRig(o,t,move,act){
  else if(k.includes('bend')||k.includes('paw'))b.rotation.x=.39*move*wave
  else if(k.startsWith('mid'))b.rotation.x=.18*move*wave
  }
- pose(o,'chest',.019*sin(3*t));pose(o,'head',-.095*act,.07*sin(1.7*t));pose(o,'mouth',.08*act+max(0,.027*sin(2.6*t)))
+ if(o.name==='Ranggas'){
+  let fire=o.userData.mats.hot
+  if(!isStudio()&&act>0||isStudio()){
+   fire.emissive.set(0xff5819);fire.emissiveIntensity=.23+act*2.1
+  }
+ }
+ if(o.name==='Sembilu'){
+  for(let i of [-1,1]){
+   let h=i>0?'R':'L',stride=sin(t*8)*i*move
+   pose(o,'arm'+h,-.19*stride-.35*act);pose(o,'mid'+h,.24*stride);pose(o,'leg'+h,-.21*stride)
+  }
+ }
+ pose(o,'chest',.019*sin(3*t)+.09*act);pose(o,'head',-.095*act,.07*sin(1.7*t));pose(o,'mouth',.08*act+max(0,.027*sin(2.6*t)))
 }

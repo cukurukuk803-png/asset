@@ -35,3 +35,16 @@ function audioUpdate(){
  for(let [k,v] of Object.entries({wind:wind.speed*.012,water:boat||A.y<10?.078:.007,rain:shielded?0:wet*.092,roof:shielded?wet*.12:0,fire:burning()?.16:0}))ambients[k].gain.setTargetAtTime(v,t,.4)
  notes++;nextBeat=t+speed
 }
+function footfall(p){
+ const pan=sin(g.steps)*.24
+ if(A.id===4&&!p.swim){
+  snd(132,.16,.064,'triangle',64,0,pan);snd(283,.07,.032,'sine',158,.025,pan)
+ }else if(p.swim||wet>.42||A.b==='rawa'){
+  snd(180,.19,.068,'noise',0,0,pan);snd(168,.15,.042,'sine',384,.035,pan)
+ }else if([22,23,30].includes(A.id)){
+  snd(0,.29,.051,'noise',0,0,pan)
+ }else{
+  snd(97,.085,.043,'noise',0,0,pan);snd(133,.12,.044,'triangle',65,0,pan)
+  if(cave(A.id))snd(115,.24,.022,'triangle',57,.137,-pan)
+ }
+}

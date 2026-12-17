@@ -1,9 +1,28 @@
 const btn=(text,act,cl='',disabled=false)=>'<button data-a="'+act+'" class="'+cl+'" '+(disabled?'disabled':'')+'>'+text+'</button>',row=(...a)=>'<div class="row">'+a.join('')+'</div>',grid=a=>'<div class="grid">'+a.join('')+'</div>',label=(s,c)=>'<label class="line">'+s+c+'</label>',range=(k,v,l,h,step=.01)=>'<input data-k="'+k+'" type="range" min="'+l+'" max="'+h+'" step="'+step+'" value="'+v+'">',pick=(k,v,items)=>'<select data-k="'+k+'">'+items.map((s,i)=>'<option value="'+i+'" '+(i==v?'selected':'')+'>'+s+'</option>').join('')+'</select>'
 const seal=`<svg viewBox="0 0 300 110" fill="none" stroke="#ffdb84" stroke-width="2"><path d="M0 75Q27 63 62 75T126 75M174 75Q209 63 238 75T300 75M44 87Q83 96 114 86M186 86Q217 96 256 87"/><circle cx="150" cy="58" r="42"/><circle cx="150" cy="58" r="35" stroke-dasharray="1 5" stroke-width="4"/><path fill="#ffdb84" stroke="none" d="M150 1l8 47 31 10-31 7-8 44-8-44-31-7 31-10Z"/><path fill="#103240" stroke="none" d="M150 20v38l-6-7zm0 75V58l6 7z"/><path d="m93 51 6 6-6 6-6-6zm114 0 6 6-6 6-6-6z"/></svg>`
 function hudOff(){$('hud').innerHTML='';forceHUD=true}
+const icons={
+ new:'M3 17q9 5 18 0M4 14h16l-3 3H7zM11 3v9H4zM14 6l5 6h-5z',
+ load:'M8 4l12 8-12 8z',backup:'M4 19h16v-5M12 3v12m-5-5 5 5 5-5',
+ photo:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10',
+ settings:'M4 7h3m4 0h9M4 17h9m4 0h3M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ credits:'M12 3l2.5 6 6.5.5-5 4.4 1.8 6.1-5.8-3.5L6.2 20 8 14 3 9.5 9.5 9Z',
+ help:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+ map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6 3V6',
+ bag:'M5 20V8q0-3 3-3h8q3 0 3 3v12zM9 5V3h6v2M8 20v-8h8v8m-8-5h8',
+ pause:'M9 5v14M15 5v14',journal:'M6 3h13v18H6zm-2 5h4m-4 5h4m-4 4h4m4-10h4'
+}
+function glyph(key){
+ return '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="'+icons[key]+'"/></svg>'
+}
 function title(){
  mode='title';panel='';hudOff();snap=true;let old=read()
- $('layer').innerHTML=`<div class="title"><div class="brand">${seal}<h1>JEJAK<span>MUSON</span></h1><div class="stack actions">${old?btn('Lanjutkan  ›','load','primary'):''}${btn('Mulai','new',old?'':'primary')}${old?'':btn('Muat perjalanan','backup','link')}${btn('Galeri 3D','photo','')}</div></div></div><div class="foot"><div>${btn('Pengaturan','settings','link')}${btn('Kredit','credits','link')+btn('Panduan','help','link')}</div><span class="kicker" id="meshCount"></span></div>`
+ const option=(k,name,primary=false)=>btn(glyph(k)+'<span>'+name+'</span><i>›</i>',k,primary?'primary':'')
+ $('layer').innerHTML=`<div class="title"><div class="brand">${seal}<h1>JEJAK<span>MUSON</span></h1>
+ <div class="divider"><i></i></div>
+ <div class="stack actions">${old?option('load','Lanjutkan',true):''}${option('new',old?'Perjalanan baru':'Mulai perjalanan',!old)}${old?'':option('backup','Muat perjalanan')}${option('photo','Galeri 3D')}</div>
+ </div><div class="titleNav">${btn(glyph('settings')+'Pengaturan','settings','link')}${btn(glyph('help')+'Panduan','help','link')}${btn(glyph('credits')+'Kredit','credits','link')}</div>
+ <div class="edgeOrnament"></div></div>`
 }
 function open(id,name,content,wide=false){
  if(!panel){returnMode=mode;clearKeys()}panel=id;hudOff()
@@ -20,12 +39,12 @@ function editor(){
  let a=g.avatar,items=[['height','body','skin','head'],['jaw','cheek','eye','iris','brow','nose','lip','smile'],['hair','style','length','texture','hat'],['coat','shirt','pants','boot','bag','scarf','pack']][editorPage]
  let html=items.map(k=>label(labels[k],typeof a[k]==='string'?'<input type="color" data-k="'+k+'" value="'+a[k]+'">':k=='style'?pick(k,a[k],['Kepang','Pendek','Kuncir']):['hat','pack'].includes(k)?pick(k,a[k],['Tidak','Ya']):range(k,a[k],['brow','smile'].includes(k)?-.4:k==='height'?.86:.69,['brow','smile'].includes(k)?.4:k==='height'?1.12:1.31))).join('')
  dress(avatar3.userData.body)
- $('layer').innerHTML=turnButtons()+'<div class="editor panel stack"><div class="spread"><h2>Penjelajah</h2>'+btn('×','title')+'</div>'+label('Nama','<input maxlength="18" data-k="name" value="'+escape(a.name)+'">')+'<div class="tabs">'+['Tubuh','Wajah','Rambut','Busana'].map((x,i)=>btn(x,'edit:'+i,i==editorPage?'on':'')).join('')+'</div>'+html+row(btn('Preset','preset'),btn('Acak','random'),btn('Reset','reset'))+btn('Pilih rekan  ›','choose','primary')+'<small id="meshCount"></small>'+'</div>'
+ $('layer').innerHTML=turnButtons()+'<div class="editor panel stack"><div class="spread"><h2>Penjelajah</h2>'+btn('×','title')+'</div>'+label('Nama','<input maxlength="18" data-k="name" value="'+escape(a.name)+'">')+'<div class="tabs">'+['Tubuh','Wajah','Rambut','Busana'].map((x,i)=>btn(x,'edit:'+i,i==editorPage?'on':'')).join('')+'</div>'+html+row(btn('Preset','preset'),btn('Acak','random'),btn('Reset','reset'))+btn('Pilih rekan  ›','choose','primary')+''+'</div>'
 }
 function turnButtons(){return '<div id="turn" class="row">'+btn('↶','left')+btn('−','minus')+btn('+','plus')+btn('↷','right')+btn('☼','light')+'</div>'}
 function choose(){
  mode='choose';rotate=0;zoom=1;clearObj(preview);preview=beast(chosen);let s=S[chosen]
- $('layer').innerHTML=turnButtons()+'<div class="editor stack panel"><span class="kicker">Rekan pertama</span><h2>'+s.name+'</h2><p>'+s.form+' · <b>'+s.types.join(' / ')+'</b></p><div class="box"><h3>'+s.special+'</h3>'+s.desc+'</div><div class="tabs">'+[1,5,9].map(i=>btn(S[i].name,'choose:'+i,i===chosen?'on':'')).join('')+'</div>'+btn('Ke dermaga bersama '+s.name,'start','primary')+btn('Kembali','edit:0','link')+'<small id="meshCount"></small>'+'</div>'
+ $('layer').innerHTML=turnButtons()+'<div class="editor stack panel"><span class="kicker">Rekan pertama</span><h2>'+s.name+'</h2><p>'+s.form+' · <b>'+s.types.join(' / ')+'</b></p><div class="box"><h3>'+s.special+'</h3>'+s.desc+'</div><div class="tabs">'+[1,5,9].map(i=>btn(S[i].name,'choose:'+i,i===chosen?'on':'')).join('')+'</div>'+btn('Ke dermaga bersama '+s.name,'start','primary')+btn('Kembali','edit:0','link')+''+'</div>'
 }
 function begin(){
  clearObj(preview);preview=null;own(makePet(chosen));arrive(4,false);mode='opening';stageStart=sim;hudOff();bell(1);$('layer').innerHTML='<div class="foot"><h2>Muara yang Sunyi</h2>'+btn('Lewati','next')+'</div>'

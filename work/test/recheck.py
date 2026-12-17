@@ -13,8 +13,9 @@ for k in range(126):
  if k not in [6,7,8]:assert 100<=r[3]<=r[2]<=400,r
  records.append(r)
 print(len(records),'counts',records[:6])
-json.dump(records,open('test/hd/rig-dist.json','w'))
-print('all counts identical',records==json.load(open('test/hd/rigs.json')))
+json.dump(records,open('test/muson/rig-dist.json','w'))
+assert records==json.load(open('test/muson/rigs.json'))
+print('all counts identical',True)
 run('browse:1')
 for i in [0,1,5,9,-1,-2,13,99,120]:
  if i:t.select_option('#photoList',str(i))

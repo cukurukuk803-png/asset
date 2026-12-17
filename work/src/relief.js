@@ -59,7 +59,7 @@ function landscape(tx,tz,detail,base){
  if(A.id===4&&(abs(u)<4&&v<14&&v>-10||abs(v)<2&&abs(u)<16))hh[k]=2
  rd[k]=hypot(u,v)<38?min(abs(u-sin(v*.15)*2)-2.28,abs(v-12)-1.29):roadAt(A,x,z)-2.76
  }
- let tint=C(base),path=C(0xb78350),sand=C(0xe7c288),sw=water()
+ let tint=C(base),path=C(0x936641),sand=C(0xc1a672),sw=water()
  return patchGrid(n,n,(i,j)=>{
  let a=i*61,b=j*61,c=min(60,floor(a)),d=min(60,floor(b)),k=c+62*d,ax=a-c,bz=b-d
  let interp=f=>mix(mix(f[k],f[k+1],ax),mix(f[k+62],f[k+63],ax),bz)
@@ -76,7 +76,7 @@ function atelier(name){
  if(!mats.has(k)){
  let m=new T.MeshStandardMaterial({roughness:name==='shingle'?.44:.77,vertexColors:true,side:name==='frond'?T.DoubleSide:T.FrontSide})
  if(name==='frond')m.onBeforeCompile=litMat.onBeforeCompile
- mats.set(k,m)
+ if(name!=='frond')patina(m,name);mats.set(k,m)
  }
  return mats.get(k)
 }
@@ -135,7 +135,7 @@ function skiff(parent,x,y,z,s,angle){
  let boat=new T.Group();parent.add(boat)
  boat.position.set(x,y,z);boat.rotation.y=angle;boat.scale.setScalar(s)
  let hullModel=piece(boat,'hull',0x91492d,0,.18,0,1.76,1.21,4.38)
- hullModel.material=atelier('hull')
+ hullModel.material=atelier('hull');hullModel.material.color.set(0x844326)
  for(let i=0;i<=14;i++){
  let t=i/7-1,r=1-.94*t*t,d=.805*r**.65
  piece(boat,'box',i%2?0xbf8652:0xe0ab68,0,.308+.227*t*t,t*2.01,2*d,.114,.28,.2*t)

@@ -74,14 +74,21 @@ function wildRig(o,s,main,head,fins){
 }
 function wildMotion(o,t,speed,act){
  for(let {chain,what,sign,j,phase} of o.userData.motion){
- let s=sin(8*t+phase)*sign
+ let s=sin((o.userData.pace||8)*t+phase)*sign
+ if(what==='leg'&&o.userData.perched){
+  chain[0].position.copy(chain[0].userData.start).sub(chain[0].parent.userData.start)
+  if(sign===1)chain[0].position.y+=.12*(o.userData.fold||0)
+ }
  for(let i=0;i<chain.length;i++){
  let b=chain[i],wave=t===0?0:sin(4.5*t+i*.67+j*.12),v=i/chain.length
- if(what==='fin')b.rotation.z=sign*(t?.069*sin(t*7-v*3)+.032*act:0)
+ if(what==='fin'){
+   b.rotation.z=sign*(t?(o.userData.perched?.012:.069)*sin(t*7-v*3)+.032*act:0)
+   b.rotation.x=(o.userData.swimmer?.072:.015)*wave
+  }
  else if(what==='leg')b.rotation.x=s*speed*(i===0?.35:i<=2?-.19:.052)
  else if(what==='tail')b.rotation.y=wave*(.046+speed*.054)
- else if(what==='spine')b.rotation.y=wave*(.006+.011*speed)
- else if(what==='skull')b.rotation.x=.006*wave-.029*act
+ else if(what==='spine')b.rotation.y=wave*(o.userData.swimmer?.045+.032*speed:.006+.011*speed)
+ else if(what==='skull')b.rotation.x=.006*wave-.029*act+.029*(o.userData.fold||0)
  else if(what==='eye')b.rotation.y=.1*wave
  else b.rotation.z=wave*(what==='crest'?.047:.011)
  }
@@ -91,8 +98,9 @@ function anatomyWild(o,s){
  let id=s.id,f=s.form,rng1=rng(587*id),rnd=rng1(),wings=/burung|merpati|flamingo|bangau/.test(f),bat=/kelelawar/.test(f),bug=/capung|kumbang|kupu|ngengat|belalang|ulat|kaki seribu/.test(f),flying=bat||wings||/ngengat|kupu|capung/.test(f)
  let ray=/pari/.test(f),worm=/belut|ular|ulat|kaki seribu/.test(f),whale=/anjing laut|duyung|naga laut/.test(f),fish=ray||whale||/ikan|cumi|belut/.test(f)
  let shell=/kura|siput|keong|kumbang|trenggiling/.test(f),snail=/keong|siput/.test(f),turtle=/kura/.test(f),crab=/kepiting|lobster|laba-laba/.test(f),spider=/laba/.test(f),frog=/katak|kodok/.test(f),horn=/rusa|kijang|kambing|kerbau/.test(f)
+ let perched=wings&&/dermaga|pemancing|bangau|flamingo|sawah|pipit/.test(f)
  let reptile=/kadal|tokek|cicak|buaya|biawak|salamander|reptil|naga/.test(f),long=worm||reptile
- let c=colors[s.types[0]],b=colors[s.types[1]]||[0xc39b61,0x708778,0x603924,0x715855][id%4],belly=0xc6b995,black=0x241e1b,iris=0xae7a3f
+ let c=id===13?0x719eab:id===120?0x485994:colors[s.types[0]],b=colors[s.types[1]]||[0xc39b61,0x708778,0x603924,0x715855][id%4],belly=0xc6b995,black=0x241e1b,iris=0xae7a3f
  let h=horn?.674:crab||long||snail||bug?.254:reptile?.22:fish?.433:wings?.564:.39
  let tall=crab?.254:long?.26:ray?.14:fish?.454:wings?.466:bug?.307:.493
  let width=ray?1.11:crab?.879:long?.334:horn?.399:fish?.369:bug?.353:.46+.079*rnd,bodyL=long?1.06:crab?.62:bug?.719:fish?1.016:.88
@@ -101,6 +109,15 @@ function anatomyWild(o,s){
  let headH=wings?.264:fish?.307:crab?.184:long?.18:horn?.282:ray?.14:bug?.18:.31
  if(ray)headH=.148
  let headL=horn?.354:crab?.224:wings?.294:reptile?.359:.327
+ // Individual proportions use a fixed seed, independent of the capture RNG.
+ let size=.87+.27*rng1()
+ width*=size;tall*=.91+.17*rng1();bodyL*=1.07+.24*rng1()
+ headW*=.84+.21*rng1();headH*=.83+.18*rng1()
+ if(perched){h+=.092;y+=.191;tall*=.81;headW*=.88;headL*=.82}
+ if(id===120){width=.524;tall=.49;bodyL=1.22;h=.46;y=.84;headW=.41;headH=.327;headL=.53}
+ if(ray){width*=1.19;headH=.12}
+ if(crab){tall*=.81;width*=1.1}
+ z=.435*bodyL
  let surface=wings?'plume':crab||bug||snail?'shell':long||fish||frog||turtle?'scale':'fur'
  let fins=[]
  function dot(color,x,y,z,a,b,d,form=surface,what='',ang=0,rx=0,ry=0){
@@ -114,7 +131,11 @@ function anatomyWild(o,s){
  }
  let main=dot(c,0,h,0,width,tall,bodyL,surface,'spine')
  let head=dot(c,0,y,z,headW,headH,headL,surface,'skull')
- line(c,[0,h,.086],[0,y,z-.018],headW*.79,headW*.83,surface)
+ if(perched||id===120){
+  let bend=[0,y-(perched?.18:.22),z-.146]
+  line(c,[0,h,.11],bend,headW*.86,headW*.95,surface)
+  line(belly,bend,[0,y,z],headW*.66,headW*.72,surface,'face')
+ }else line(c,[0,h,.086],[0,y,z-.018],headW*.79,headW*.83,surface)
  dot(belly,0,h-tall*.192,.024,width*.847,tall*.647,bodyL*.828,surface)
  if(shell){
  let R=snail?.494:.407,cy=snail?h+.167:h+.099
@@ -124,7 +145,7 @@ function anatomyWild(o,s){
  dot(i%3?c:b,.221*cos(a),cy+R*.331,-.081+.251*sin(a),.211,.102,.277,'shell','flank',-.45*cos(a),.28*sin(a),-a)
  }}
  if(wings){
- let reach=/flamingo|bangau|pemancing|panjang/.test(f)?.369:.181
+ let reach=/flamingo|bangau|pemancing|panjang/.test(f)?.318:.17; if(id===13)b=0xdf9539
  line(b,[0,y-.02,z+.067],[0,y-.076,z+reach+.116],.107,.081,'beak','face')
  line(black,[0,y-.041,z+.067],[0,y-.088,z+reach+.116],.083,.049,'beak','face')
  }else if(horn||(!fish&&!turtle&&!bug&&!long&&!frog&&!crab&&!snail)){
@@ -135,7 +156,7 @@ function anatomyWild(o,s){
  dot(belly,0,y-headH*.182,z+.032,headW*.894,headH*.511,headL*.913,surface,'face')
  }
  for(let i of [-1,1]){
- let eyex=headW*.307,eyey=y+headH*.083,eyez=z+headL*.342,eyeSize=bug?.081:.053+rnd*.018
+ let eyex=headW*.307,eyey=y+headH*.083,eyez=z+headL*.342,eyeSize=bug?.085:wings?.033:.04+rnd*.013
  if(crab||snail){
  eyex=headW*.307;eyey=y+.183;eyez=z+.058
  line(c,[i*.083,y,z],[i*eyex,eyey,eyez],.042,.041,'shell','face')
@@ -165,32 +186,50 @@ function anatomyWild(o,s){
  let a=[i*.058,y+.021,z+.021],d=[i*.15,y+.228,z+.106]
  line(b,a,d,.021,.021,'limb','face');line(c,d,[i*.257,y+.308,z+.146],.013,.014,'limb','face')
  }
- if(flying||fish){
- let reach=wings||ray||bat?.828:bug?.671:.42
+ if(perched){
+  for(let j=0;j<9;j++){
+   let a=[i*width*.34,h+.086-j*.018,.127-j*.036]
+   let d=[i*(width*.49+.016*sin(j)),h+.01-.019*j,-.39-.037*j]
+   fins.push(line(j%4===0?0x314859:c,a,d,.087,.115,'plume','fin'))
+  }
+  for(let j=0;j<4;j++)line(j%2?0x273c43:c,[.047*i,h,-.29],[i*(.068+.027*j),h+.123-j*.03,-.81+j*.04],.083,.104,'plume','tail')
+ }else if(flying||fish||id===120){
+ let reach=id===120?1.07:ray?1.18:wings||bat?.82:bug?.671:id===3?.679:.42
  for(let n=0;n<(fish&&!ray?4:8);n++){
  let a=[i*width*.245,h+.079-.013*n,.133-.031*n]
  let d=[i*(reach-.022*n),h+.201-.026*n+.034*sin(n*.43),.102-.086*n]
- let m=line(n%4?c:b,a,d,ray?.145:fish?.062:.083,ray?.203:.132,'plume','fin');fins.push(m)
+ if(id===120){d[1]+=.53-.042*n;d[2]-=.27;a[1]+=.063}
+ if(ray||bat||fish){d[2]-=.105*n;d[1]-=.105}
+ let m=line(n%4?c:b,a,d,ray?.119:fish?.066:.098,ray?.42:fish?.215:.178,'plume','fin');fins.push(m)
  }}
  if(horn||/kucing|tikus|tupai|kelinci|musang|kelelawar|kera|monyet|beruang/.test(f)){
  let l=/kelinci/.test(f)?.427:.158
  line(c,[i*headW*.295,y+.069,z-.037],[i*(headW*.406+.068),y+l,z-.081],.091,.062,'plume','face')
  }
+ if(id===120){
+  for(let j=0;j<5;j++){
+   let a=[.17*i,y+.08-j*.032,z-.079]
+   line(0xbba05d,a,[i*(.28+.035*j),y+.26-.036*j,z-.34-.023*j],.075,.091,'plume','face')
+  }
+ }
  if(horn||/naga/.test(f)){
  let p=[i*.073,y+.107,z-.057]
  for(let j=0;j<4;j++){
- let q=[p[0]+i*.037,p[1]+.074,p[2]-.051+.037*j]
+ let q=[p[0]+i*(id===120?.091:.037),p[1]+(id===120?.128:.074),p[2]-.051+.037*j]
  line(b,p,q,.047-.007*j,.044-.007*j,'limb','face')
  if(j>0)line(belly,p,[q[0]+i*.045,q[1],q[2]-.073],.024,.022,'beak','face')
  p=q
  }}
  }
- if(!crab&&!snail){
+ if(!crab&&!snail&&!perched){
  let v=[0,h,-bodyL*.321],n=worm?10:fish?4:6
  for(let j=0;j<n;j++){
  let u=j/n,r=worm?.253*(1-u*.84):fish?.276*(1-u*.89):reptile?.179*(1-.88*u):/tupai|musang/.test(f)?.152:.084
  let q=[sin(u*4)*(.031+.084*rnd),h+(fish?.057:wings?.121:.236)*u,-bodyL*.374-(j+1)*(.046+.042*rnd)]
  line(j%4===1?b:c,v,q,r,r*1.03,surface,'tail');v=q
+ }
+ if(id===6||id===96||id===3||id===120)for(let i of [-1,1]){
+  line(id===3?0x7dd5df:b,v,[v[0]+.147*i,v[1]+.117,-1.33],.094,.146,'plume','tail')
  }
  if(fish)for(let i of [-1,1])line(b,v,[v[0],v[1]+i*.167,v[2]-.24],.124,.061,'plume','tail')
  }
@@ -198,6 +237,6 @@ function anatomyWild(o,s){
  let z=.111-j*.054
  line(j%3===2?b:c,[0,h+tall*.35,z],[0,h+tall*(.48+rnd*.257)+.033*cos(j),z-.129],.049,.09,'plume','crest')
  }
- o.userData={fins,flying:flying||fish}
+ o.userData={fins,flying:flying&&!perched||fish,perched,swimmer:fish||worm,pace:bug?13:crab?11:horn?6.6:8+2*rng1()}
  sculptAnimal(o,s,main,head,fins)
 }

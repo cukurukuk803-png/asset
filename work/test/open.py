@@ -4,7 +4,7 @@ out=pathlib.Path(os.environ.get('SOLO','test/solo'));out.mkdir(exist_ok=True)
 file=out/'JejakMuson.html'
 shutil.copy('../output/JejakMuson.html',file)
 start=time.time()
-P=sync_playwright().start();b=P.chromium.launch(args=['--enable-unsafe-swiftshader','--no-sandbox'])
+P=sync_playwright().start();b=P.chromium.launch(executable_path=os.environ.get('MUSON_CHROME'),args=['--enable-unsafe-swiftshader','--no-sandbox'])
 def page(mobile=False):
  t=b.new_page(offline=True,has_touch=mobile,is_mobile=mobile,viewport={'width':844 if mobile else 1200,'height':390 if mobile else 740})
  t.on('console',lambda a:print(a.type,a.text[:1200],flush=True) if a.type!='warning' else None)

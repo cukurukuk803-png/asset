@@ -11,7 +11,7 @@ function fx(x,z,color,radius,duration,type='ring',dir=0,length=1){
  scene.add(o);o.userData.private=true;let e={o,start:sim,end:sim+duration};effects.push(e);return e
 }
 function effectTick(){
- for(let e of effects){let f=clamp((e.end-sim)/(e.end-e.start));if(!f)clearObj(e.o);else e.o.material.opacity=.78*min(1,f*3)}
+ for(let e of effects){let f=clamp((e.end-sim)/(e.end-e.start));if(!f)clearObj(e.o);else if(e.progress)e.progress.value=1-f;else e.o.material.opacity=.78*min(1,f*3)}
  effects=effects.filter(e=>e.end>sim);embers=embers.filter(e=>e.end>sim+1e-7)
 }
 function fighter(p,x,z,dir){let a={pet:p,x,z,dir,o:beast(p.id),inv:0,lock:0,block:0,burn:0,root:0,mark:0,cast:null,dodge:0,slide:0,speed:0};return a}
@@ -43,7 +43,7 @@ function endDuel(reason){
 }
 function changePet(p,enemy=false){
  let b=battle,a=b[enemy?'enemy':'me'];if(!p||p===a.pet||p.hp<=0||!enemy&&sim<b.swap)return
- clearObj(a.o);let n=fighter(p,a.x,a.z,a.dir);n.inv=sim+.65;b[enemy?'enemy':'me']=n
+ if(a.cast?.marker)a.cast.marker.end=sim;clearObj(a.o);let n=fighter(p,a.x,a.z,a.dir);n.inv=sim+.65;b[enemy?'enemy':'me']=n
  if(!enemy)b.swap=sim+1.25
  tell((enemy?'Lawan mengirim ':'Maju, ')+p.name);forceHUD=true;bell(1)
 }
@@ -56,32 +56,26 @@ function cast(a,i){
  let delay=enemy?max(.63,m.prep):m.prep
  a.cast={m,dir,start:sim,hit:sim+delay};a.lock=sim+delay+m.recovery
  if(m.shape===10)a.jump=sim+.36
- let zone=[3,7,9,5].includes(m.shape),len=m.range,d=zone?0:len*.5
- fx(a.x+sin(dir)*d,a.z+cos(dir)*d,enemy?0xff392d:0x74ffdf,zone?len*2:1.26,delay+.12,zone?'ring':'box',dir,len)
+ a.cast.origin={x:a.x,z:a.z}
+ a.cast.marker=areaArt(a.cast.origin,m,dir,enemy,delay)
  snd(240,delay,.052,'triangle',700)
 }
-function inShape(a,b,m,dir){
- let d=dist(a,b),q=wrap(angle(a,b)-dir)
- if(d>m.range+.04)return false
- if([3,5,7,9].includes(m.shape)||d<.44)return true
- if(m.shape==1)return abs(q)<.89
- return cos(q)>0&&abs(sin(q)*d)<(m.shape==6?.94:1.13)
-}
-function impact(a,b,m,dir){
- let p=a.pet,t=b.pet,col=colors[m.type],sh=m.shape,close=inShape(a,b,m,dir),dx=sin(dir),dz=cos(dir)
+function impact(a,b,m,dir,origin=a){
+ let p=a.pet,t=b.pet,col=colors[m.type],sh=m.shape,close=inShape(origin,b,m,dir),dx=sin(dir),dz=cos(dir)
  snd(400+p.id*4,.21,.13,'triangle',83)
- if(m.type==='Air')for(let e of embers)if(inShape(a,e,m,dir)){e.end=e.fx.end=sim;fx(e.x,e.z,0xffffff,1,.42,'ball')}
+ if(m.type==='Air')for(let e of embers)if(inShape(origin,e,m,dir)&&!wall(origin,e)){e.end=e.fx.end=sim;fx(e.x,e.z,0xffffff,1,.42,'ball')}
  if(m.name=='Pijar Tanah')for(let i=1;i<=8;i++){
- let x=a.x+i*dx,z=a.z+i*dz
- embers.push({x,z,end:sim+3,source:a,fx:fx(x,z,0xff6b19,.83,3,'cone')})}
+ let x=origin.x+i*dx,z=origin.z+i*dz
+ if(wall(origin,{x,z}))break
+ embers.push({x,z,end:sim+3,source:a,fx:fx(x,z,0xff8424,.91,3,'rock')});embers.at(-1).fx.o.scale.set(.43,.15,1.18);embers.at(-1).fx.o.rotation.y=-dir+.25*sin(i*9)}
  if(sh===12){let x=a.x+dx*2,z=a.z+dz*2;fx(x,z,col,.34,2.3,'box',dir+PI/2,4.5).o.scale.y=1.5;a.block=sim+1.74}
  if(sh===5){a.block=sim+3;fx(a.x,a.z,col,2,1,'ball');return}
  if(sh===9){p.hp=min(p.max,p.hp+24);p.en=min(100,p.en+12);a.burn=0;fx(a.x,a.z,col,3,1);return}
  if(sh===6){let e=fx(a.x,a.z,col,.45,.21,'ball');e.o.position.y+=.5;e.vel=[dx*m.range,dz*m.range]}
- else if(sh===1){for(let i=-3;i<=3;i++){let d=dir+i*.26;fx(a.x+sin(d)*m.range*.5,a.z+cos(d)*m.range*.5,col,.44,.29,'box',d,m.range)}}
+ else if(sh===1||m.name==='Pijar Tanah'||m.name==='Simpul Daun')areaArt(origin,m,dir,a===battle.enemy,sh===1?.48:.71,true)
  else fx(a.x,a.z,col,m.range*1.7,.43)
  if(sh===4||sh===10){let d=min(dist(a,b)-.93,m.range);shift(a,dx*d,dz*d);a.inv=sim+.21}
- if(!close||b.inv>sim||wall(a,b))return
+ if(!close||b.inv>sim||wall(origin,b))return
  let mult=effect(m.type,S[t.id]),dmg=round(m.power*(a===battle.enemy?(A.id==4?.42:.68):1)*(1+.045*(p.l-1))*mult*(b.block>sim?.29:1)*(b.mark>sim?1.25:1)*(wet>.5&&m.type==='Air'?1.17:1)*(t.id%4==2?.91:1))
  t.hp=max(0,t.hp-dmg);fx(b.x,b.z,col,1.83,.27,'ball');snd(95,.16,.14,'sawtooth',36)
  if(a===battle.me&&mult>1)tell('Unggul tipe  −'+dmg,.68)
@@ -95,16 +89,16 @@ function impact(a,b,m,dir){
  if(m.i===0){
  let r=m.desc
  if(/retak|pecah|kikis/.test(r))b.block=0
- if(/lambat|licin|lilit|hambat|beku|dingin/.test(r))b.root=sim+1.68
+ if(m.name!=='Simpul Daun'&&/lambat|licin|lilit|hambat|beku|dingin/.test(r))b.root=sim+1.68
  if(/putus|patahkan|samar|kabut|akurasi/.test(r)){if(b===battle.me)battle.lock=false;else battle.next+=.65}
  if(/pelindung|pertahan|tahan|batas/.test(r))a.block=sim+1.44
  if(/dorong|geser|angkat/.test(r)&&m.name!=='Arus Balik')shift(b,dx,dz)
  if(/akar|pulih|buang/.test(r))a.root=0
  if(/tanda|terang|singkap|buka/.test(r))b.mark=sim+4.5
- if(/ketuk|gema|persiapan|hentikan/.test(r))b.cast=null
+ if(/ketuk|gema|persiapan|hentikan/.test(r)){if(b.cast?.marker)b.cast.marker.end=sim;b.cast=null}
  }
 
- if(m.type=='Gema'&&b.cast&&b.cast.m.prep>.49)b.cast=null
+ if(m.type=='Gema'&&b.cast&&b.cast.m.prep>.49){if(b.cast.marker)b.cast.marker.end=sim;b.cast=null}
  if(b===battle.me&&g.opts.vibrate)navigator.vibrate?.(26)
 }
 function shift(a,x,z){
@@ -135,7 +129,7 @@ function battleTick(){
  for(let who of [a,e]){
  let p=who.pet;if(p.hp>0&&p.id%4==0&&wet>.55)p.hp=min(p.max,p.hp+dt*1.73)
  p.en=min(100,p.en+dt*(p.id%4===3?14:10))
- if(who.cast&&sim+1e-7>=who.cast.hit){let {m,dir}=who.cast;who.cast=null;impact(who,who==a?e:a,m,dir)}
+ if(who.cast&&sim+1e-7>=who.cast.hit){let {m,dir,origin}=who.cast;who.cast=null;impact(who,who==a?e:a,m,dir,origin)}
  if(embers.some(v=>v.source!==who&&v.end>sim&&dist(v,who)<.72))who.burn=max(who.burn,sim+.6)
  if(who.burn>sim&&who.inv<=sim)p.hp=max(0,p.hp-dt*2.2)
  }

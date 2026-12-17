@@ -29,6 +29,7 @@ function ground(x,z,a=near(x,z)){
  return h
 }
 function waterway(a,u,v){
+ if(a.id===5&&u>3&&u<13&&(g.flags[5]||g.flags.kanal&&v<0))return abs(u-8)*.76-1
  if(a.b=='danau')return 3+(hypot(u-18,v+8)-13)
  if(['sungai','rawa','muara'].includes(a.b))return abs(u-9-3*sin(v*.17))-.7
  if([6,8,21,27].includes(a.id))return v+11+sin(u*.24)
@@ -67,7 +68,7 @@ function clearObj(group){if(!group)return;group.traverse(n=>{if(n.isInstancedMes
 function initWorld(){
  R=new T.WebGLRenderer({canvas:$('view'),antialias:true,powerPreference:'high-performance',alpha:false})
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;scene=new T.Scene();cam=new T.PerspectiveCamera(54,1,.045,1650);scene.add(cam)
- hemi=new T.HemisphereLight(0xfffbf1,0x95c3cc,1.65);sun=new T.DirectionalLight(0xffe4ba,2.6);scene.add(hemi,sun,sun.target)
+ hemi=new T.HemisphereLight(0xe7eeff,0x95c3cc,1.65);sun=new T.DirectionalLight(0xffe4ba,2.6);scene.add(hemi,sun,sun.target)
  landMat=new T.MeshLambertMaterial({vertexColors:true,flatShading:false,side:T.DoubleSide});litMat=new T.MeshLambertMaterial({flatShading:false});lampsMat=new T.MeshBasicMaterial()
  portLight=new T.PointLight(0xffad4a,1,12,1.7);fireLight=new T.PointLight(0xff691b,1,14,1.5);scene.add(portLight,fireLight)
  litMat.onBeforeCompile=shader=>{shader.uniforms.breeze=gustUniform;shader.vertexShader="uniform vec3 breeze;\n"+shader.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
@@ -78,6 +79,8 @@ function initWorld(){
  #endif`)}
  scene.fog=new T.FogExp2(0xa7dedc,.007)
  let uniforms={time:{value:0},wind:{value:new T.Vector2()},zen:{value:C('#1674b7')},edge:{value:C('#ffdaa4')},light:{value:1},sun:{value:V()},wet:{value:0}}
+ Object.assign(uniforms,{pores:{value:grainMap()},depthField:shallows,coast})
+ patina(landMat,'land');patina(litMat,'wood')
  sky=new T.Mesh(new T.SphereGeometry(1050,32,18),new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
  vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`varying vec3 v;uniform vec3 edge,zen,sun;uniform vec2 wind;uniform float light,time;
@@ -94,21 +97,14 @@ function initWorld(){
  sky.renderOrder=4;scene.add(sky)
  sea=new T.Mesh(highSea(),new T.ShaderMaterial({uniforms,side:T.DoubleSide,
  vertexShader:`uniform float time;uniform vec2 wind;varying vec3 v;void main(){v=(modelMatrix*vec4(position,1.)).xyz;vec2 p=v.xz-wind*.05;v.y+=.068*sin(p.x*.9+time)*cos(p.y+time)+.023*sin(dot(p,vec2(3.,2.))+time*1.17)+.009*cos(p.y*9.+sin(p.x*8.)+time);gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}`,
- fragmentShader:`varying vec3 v;uniform float time,light,wet;uniform vec3 edge,sun;uniform vec2 wind;
- void main(){vec2 uv=v.xz-wind*.084;float a=sin(uv.x*1.6+sin(uv.y*3.)+time)+cos(uv.y*4.-time*.7+sin(uv.x*2.3));vec3 d=normalize(cameraPosition-v);
- float q=sin(uv.y*18.+sin(uv.x*7.+time)+time*1.7)*.15;vec3 n=normalize(vec3(.04*a+.03*sin(uv.y*12.+time),1.,.058*a+q*.39));float spec=pow(max(0.,dot(reflect(-d,n),sun)),110.);
- vec3 col=mix(vec3(.015,.235,.29),vec3(.045,.62,.61),.38+.135*a+d.y*.5)*(.15+light*.85);
- col=mix(col,edge,.55*pow(1.-max(0.,d.y),5.));col+=vec3(1.,.88,.51)*spec+smoothstep(1.85,2.04,a+q)*.39*light;
- col+=wet*.19*smoothstep(.95,1.,sin(46.*length(fract(uv)-.5)-time*10.));col=mix(col,edge,smoothstep(55.,330.,distance(v,cameraPosition)));gl_FragColor=vec4(col,1.);
- #include <colorspace_fragment>
- }`}))
+ fragmentShader:seaSurface}))
  scene.add(sea);observeDraw(sea,'Permukaan air',false)
  let geom=new T.BufferGeometry();geom.setAttribute('position',new T.BufferAttribute(new Float32Array(800*6),3));rain=new T.LineSegments(geom,new T.LineBasicMaterial({color:0xe7faff,transparent:true,opacity:.52}));rain.frustumCulled=false;scene.add(rain);buildLights()
 }
 const green=[0x329669,0x69aa49,0x79c055,0x206b57,0x258260],pine=[0x2c6960,0x245650,0x447665]
 function tile(tx,tz,detail){
  let root=new T.Group(),random=rng((tx*19+tz*239+g.seed)>>>0),n=0
- let base=cave(A.id)?0x5e5366:[22,23,30].includes(A.id)?0xc3e0ed:burning()?0x704a39:[20,21,24,25].includes(A.id)?0xdba95f:[5,15,16].includes(A.id)?0x668755:0x5b9861
+ let base=cave(A.id)?0x5e5366:[22,23,30].includes(A.id)?0xc3e0ed:burning()?0x4a372d:[20,21,24,25].includes(A.id)?0xdba95f:[5,15,16].includes(A.id)?0x668755:0x537346
  let geom=landscape(tx,tz,detail,base);let m=new T.Mesh(geom,landMat);m.userData.own=true;m.receiveShadow=true;root.add(m);m.onBeforeRender=(r,s,c)=>{if(c===cam)counters.Medan=(counters.Medan||0)+geom.index.count/3}
  for(let i=0;i<(detail?(level?86:36):5);i++){
  let u=tx*48+random()*48-A.x,v=tz*48+random()*48-A.z,y=ground(A.x+u,A.z+v)-A.y,s=.55+random()*.89,r=random()
@@ -130,7 +126,13 @@ function tile(tx,tz,detail){
 function tree(x,y,z,s,r){
  let palm=[1,4,6,8,15,21].includes(A.id),bamboo=A.id==19,needle=[2,11,13,22].includes(A.id),h=(bamboo?8:5)*s
  staticPart('pole',burning()?0x412933:0x754833,x,y+h*.48,z,.46*s,h,.49*s,0,0,palm?.12:.02)
- if(burning())return
+ if(burning()){
+  for(let j=0;j<8;j++){
+   let a=2.4*j,b=y+h*(.37+j*.067)
+   spar(0x372c27,[x,b,z],[x+s*cos(a),b+.55*s,z+s*sin(a)],s*.115,'pole')
+  }
+  return
+ }
  if(needle){for(let i=0;i<3;i++)staticPart('cone',A.id===22?0xe2faff:pine[i],x,y+h*(.61+i*.22),z,(4-i)*s,h*.8,(4-i)*s);return}
  if(palm){
  for(let i=0;i<11;i++){let a=i*2.4;staticPart('frond',[0x4b994e,0x88bd44,0x287950,0x319253][i%4],x-.296*s,y+h*.97,z,3*s,2.7*s,2.48*s,0,a,((i%4)-2)*.255)}
@@ -145,7 +147,7 @@ function stream(full=false){
  let old=tiles.get(key);if(old?.hi!==hi){if(old)clearObj(old.m);tiles.set(key,{m:tile(tx+i,tz+j,hi),hi})}}
  for(let [k,v] of tiles)if(!keep.has(k)){clearObj(v.m);tiles.delete(k)}
 }
-const wood=0x995334,trim=0xffd18c,red=0xc84028,cream=0xffe4b4
+const wood=0x785035,trim=0xdba861,red=0x943c2c,cream=0xbf9569
 function flag(x,y,z,s=1){
  staticPart('tube',wood,x,y+2*s,z,.104*s,4*s,.104*s)
  let group=new T.Group();group.position.set(A.x+x,A.y+y+3.8*s,-A.z-z);group.scale.setScalar(s);world.add(group)
@@ -166,7 +168,7 @@ function house(x,z,s=1,tall=1,roof=red){
  staticPart('box',cream,x,y+.8*s+h/2,z,w,h,w*.78)
  for(let i=0;i<tall;i++)for(let j of [-1,0,1]){
  staticPart('box',0x164658,x+1.54*j*s,y+(2.03+2.65*i)*s,z-2*s,1.14*s,1.52*s,.17)
- staticPart('box',0xffc469,x+1.54*j*s,y+(2.03+2.65*i)*s,z-2.12*s,.8*s,1.19*s,.12,0,0,0,false)
+ staticPart('box',0x192728,x+1.54*j*s,y+(2.03+2.65*i)*s,z-2.12*s,.8*s,1.19*s,.12,0,0,0,false)
  staticPart('box',wood,x+1.54*j*s,y+(2.03+2.65*i)*s,z-2.2*s,.095*s,1.29*s,.14)}
  staticPart('roof',roof,x,y+1.54*s+h,z,w*1.22,1.7*s,w*.94);hutDetail(x,y,z,s,h,tall,roof)
  
@@ -185,13 +187,13 @@ function vessel(x,z,s,angle=0){
 function dock(){
  for(let i=-18;i<=29;i++){
  let x=i*.5
- staticPart('board',[0xce885a,0xca7b4d,0xd7935b,0xd99966][(i+20)%4],0,-.145,x,7.9,.3,.495)
+ staticPart('board',[0x986444,0x9c694d,0xb57f53,0x946244][(i+20)%4],0,-.145,x,7.9,.3,.495)
  staticPart('box',0x67342b,0,-.201,x,7.875,.281,.488)
  for(let j of [-3.22,-1.22,1.22,3.22])staticPart('ball',0x5a3c2c,j,.003,x+.063,.068,.019,.068)
  }
  for(let i of [-1,1])for(let j=0;j<24;j++){
  staticPart('box',0x67342b,i*(4.16+j*.5),-.188,0,.481,.28,4.22)
- staticPart('board',j%2?0xdb9860:0xbf8653,i*(4.16+j*.5),-.136,0,4.24,.28,.487,0,PI/2)
+ staticPart('board',j%2?0xa87048:0x956445,i*(4.16+j*.5),-.136,0,4.24,.28,.487,0,PI/2)
  }
  for(let i of [-1,1])for(let j=-2;j<=3;j++){let x=i*3.79,z=j*3.75
  staticPart('tube',0x623832,x,-.97,z,.39,4.11,.39);staticPart('tube',trim,x,.81,z,.43,.173,.43)
@@ -231,13 +233,18 @@ function location(){
  if(A.id==19||A.id==3)for(let i=0;i<12;i++)staticPart('box',wood,6,3+i*.15,i,1.7,.21,1.02)
  if([6,8,21].includes(A.id))vessel(-7,-15,1)
  if(ocean()){for(let i=0;i<24;i++)staticPart('rock',i%2?0xf06c51:0xbd7654,13*cos(i),-A.y-2,14*sin(i),3,r()*6,3);vessel(-8,-6,1.3)}
- if(burning())for(let j=0;j<12;j++)fire((j%2?1:-1)*(4+r()*10),r()*19-4,r)
+ if([2,5,6].includes(A.id))for(let j=0;j<12;j++){
+  let x=(j%2?1:-1)*(4+r()*10),z=r()*19-4,y=ground(A.x+x,A.z+z)-A.y
+  for(let k=-2;k<=2;k++)staticPart('rock',0x282023,x+.32*k,y+.025,z+.26*sin(k),1.13,.15,1.36,0,k)
+  if(burning()&&y>water()-A.y-.1)fire(x,z,r)
+  else r()
+ }
  if(g.flags[A.id]){
  let choice=String(g.flags[A.id])
  if(choice.startsWith('Penjaga')){house(-9,10,.79);flag(-5,0,9)}
  if(choice.startsWith('Koridor'))for(let i=0;i<6;i++)tree(i%2?5:-6,0,4+i*2,.73,r)
  if(choice.startsWith('Pembibitan'))for(let i=0;i<5;i++)staticPart('box',0x5db654,-6,.32,i*1.5,3,.68,1)
- if(choice.startsWith('Rawa'))staticPart('box',0x46aacf,-7,.17,8,6,.25,12)
+ if(choice.startsWith('Rawa'))staticPart('box',0x34594c,-7,.04,8,6,.1,12)
  if(choice.startsWith('Warga'))vessel(6,-15,1.33)
  if(choice.startsWith('Koloni'))landmark('cavern',-8,13,A.y,.41)
  }
@@ -246,9 +253,8 @@ function location(){
  }
  for(let j=0;j<(cave(A.id)?15:24);j++){let a=j*.74,d=164+r()*144,h=(cave(A.id)?100:28)+r()*92
  staticPart('rock',cave(A.id)?0x272538:A.y>1200?0xd2e2f2:0x377877,d*cos(a),h*.14-9,d*sin(a),40+r()*60,h,75,.12,a,.18)}
- batch(world);stream(true)
+ habitat();shoreMap();batch(world);stream(true)
 }
-function fire(x,z,r){let o=new T.Group();world.add(o);o.position.copy(home(x,z));for(let j=0;j<6;j++)piece(o,j<3?'cone':j===3?'rock':'bud',[0xfd4415,0xffa023,0xffed82,0x574550,0xff9938,0xffcc43][j],0,0,0,1,1,1,0,0,0,j===3);o.scale.setScalar(.85+r());fires.push(o)}
 function blocked(x,z,r=.25){return blocks.some(([u,v,w,d])=>abs(x-A.x-u)<w+r&&abs(z-A.z-v)<d+r)}
 function wall(a,b){for(let i=1;i<16;i++)if(blocked(mix(a.x,b.x,i/16),mix(a.z,b.z,i/16),0))return true;return false}
 function windAt(x,z,t,cover=false,override=null){
@@ -276,9 +282,9 @@ function windUpdate(w,delta){
 
 }
 function atmosphere(){
- hemi.groundColor.set(0x90a7a1);let t=sim+clock*.18,u=sky.material.uniforms,angle=(hour-6)*PI/12,k=sin(angle),gold=clamp(1-abs(k)*3.1),day=clamp(k*2+.49)
- let edge=C(0x405681).lerp(C(0xffb778),gold).lerp(C(0xbce9eb),clamp(k*2.8)).lerp(C(0x91a5b5),wet*.53)
- let top=C(0x081434).lerp(C(0x157dbe),day).lerp(C(0x58697b),wet*.6)
+ hemi.groundColor.set(0x90a7a1);let t=sim+clock*.18,u=sky.material.uniforms,angle=(hour-6)*PI/12,k=sin(angle),gold=clamp(1-abs(k)*1.58),day=clamp(k*2+.49)
+ let edge=C(0x405681).lerp(C(0xffb778),gold).lerp(C(0xc9d8d5),clamp(k*2.8)).lerp(C(0x91a5b5),wet*.53)
+ let top=C(0x081434).lerp(C(0x205d84),day).lerp(C(0x58697b),wet*.6)
  if(cave(A.id)){edge.set(0x302c45);top.set(0x141125)}
  gustUniform.value.set(wind.x,t,-wind.z)
  portLight.position.copy(home(A.id==4?3.54:-2, A.id==4?3.65:1,2.24));portLight.intensity=night||cave(A.id)?18:1
@@ -288,16 +294,16 @@ function atmosphere(){
  u.edge.value.copy(edge);u.zen.value.copy(top);u.light.value=light;u.time.value=t;u.wet.value=wet;u.wind.value.x+=wind.x*.017;u.wind.value.y-=wind.z*.017
  u.sun.value.set(cos(angle)*.75,max(.12,abs(k)),-.6).normalize()
  sun.position.copy(at(player)).addScaledVector(u.sun.value,55);if(mode==="edit"||mode==="choose")sun.position.set(player.x+4,player.y+6,-player.z+5);sun.target.position.copy(at(player))
- sun.color.copy(C(night?0xaccdff:0xfff2d8)).lerp(C(0xffa456),gold);sun.intensity=.65+light*1.99+(weather===5&&t%8<.18?3*g.opts.flash:0)
- hemi.intensity=.81+light*1.12;hemi.color.set(night?0x90baff:0xfff5ed)
+ sun.color.copy(C(night?0xaccdff:0xffe1af)).lerp(C(0xffa456),gold);sun.intensity=.65+light*1.99+(weather===5&&t%8<.18?3*g.opts.flash:0)
+ hemi.intensity=.54+light*.88;hemi.color.set(night?0x90baff:0xd5e8f1)
  if(mode==='edit'||mode==='choose'){hemi.intensity=2;sun.color.set([0xffe0c4,0xc4edff,0xff9959][settingsLight]);sun.intensity=2.32}
  scene.fog.color.copy(edge);scene.fog.density=cave(A.id)?.035:extremeWind?.038:weather===2?.017:.005+wet*.003+gold*.001
  sky.position.copy(cam.position);sea.position.x=player.x;sea.position.z=-player.z
  if(!cave(A.id))sea.position.y=mix(water(),0,clamp((dist(A,player)-70)/200))
  for(let o of flags){o.rotation.y=atan2(wind.z,wind.x);}
- fires.forEach((o,i)=>{o.children.forEach((v,j)=>{let a=t*4+i+j,f=j<3?(.87-.25*j)*(.8+sin(a)*.22):j==3?.98:.077
- let y=j<3?f*1.2:j==3?2.34+sin(a*.39)*.25:1+(t+j*.59+i)%2
- v.scale.set(f,f*(j<3?2.88:1.2),f);v.position.set(wind.x*y*.043+.13*sin(a),y,-wind.z*y*.043);v.rotation.z=-wind.x*.038})})
+ blowFires(t)
+ dampness.value=isStudio()||shielded?0:wet
+ tideMark.value=sea.position.y
  flight.forEach((o,i)=>{let r=mode==="opening"?clamp((sim-stageStart-1.2)*.64-i*.12,0,3.7):(t*.3+i*.33)%3;o.position.set(A.x+4.56+i*.56,water()+1.08*max(0,sin(PI*r))-.69,-A.z+6-r*4);o.visible=sin(r*PI)>.18;o.rotation.x=.7*cos(r*PI)})
  rain.visible=wet>.05&&!shielded
  if(rain.visible){let a=rain.geometry.attributes.position,slow=[7,8].includes(weather),n=floor((level+1)*117*wet);rain.geometry.setDrawRange(0,n*2)

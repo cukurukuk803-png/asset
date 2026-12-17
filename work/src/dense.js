@@ -87,7 +87,7 @@ function surfaceShader(shader){
 function silk(color,tag,vertices=true){
  let metal=/gold|bronze|amber/.test(tag),glass=/eye|jet|iris|shine|cyan/.test(tag)
  let mat=new T.MeshStandardMaterial({color,vertexColors:vertices,roughness:glass?.16:metal?.28:tag==='skin'?.56:.71,metalness:metal?.39:.012})
- mat.name=tag;mat.onBeforeCompile=surfaceShader
+ mat.name=tag;animalFinish(mat,tag)
  if(tag==='white'||tag==='shine')mat.emissive.set(0xffedbd).multiplyScalar(.27)
  return mat
 }

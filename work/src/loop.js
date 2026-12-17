@@ -20,7 +20,7 @@ function roamTick(){
  let ox=p.x,oz=p.z
  shift(p,dx,dz);p.speed=hypot(p.x-ox,p.z-oz)/dt
  if(p.speed>.06){p.dir=aim?yaw:atan2(d.x,d.z);g.steps+=p.speed*dt*2.9;g.sp=clamp(g.sp+(sprint?-7:4)*dt,0,100)
- if(g.steps>nextStep){nextStep=g.steps+PI;snd(114,.14,p.swim?.09:.048,p.swim||A.id!=4?'noise':'triangle',67,0,sin(g.steps)*.2)}
+ if(g.steps>nextStep){nextStep=g.steps+PI;footfall(p)}
  }else g.sp=min(100,g.sp+dt*12)
  if(aim)p.dir=yaw
  p.vy-=dt*17;p.lift=max(0,p.lift+p.vy*dt);if(!p.lift)p.vy=0
@@ -77,9 +77,11 @@ async function init(){
  try{
  initWorld();$('progress').value=1;applyQuality()
  $('status').textContent='Memuat geometri Blender…';await new Promise(resolve=>requestAnimationFrame(resolve))
- await preloadTextures();backDrop.material.uniforms.bay.value=textile.bay;let progress=1
+ await Promise.all([preloadTextures(),loadSurfaces()]);backDrop.material.uniforms.bay.value=textile.bay;let progress=1
  for(let n of ['Aruna','Riaksa','Suri','tower']){denseLoad(n);$('progress').value=++progress;$('status').textContent='Memuat '+(n==='tower'?'mercusuar':n)+'…';await new Promise(resolve=>requestAnimationFrame(resolve))}
  hand=hands3();cam.add(hand);hand.visible=false
+ $('view').addEventListener('webglcontextlost',e=>{e.preventDefault();clearKeys();if(['roam','duel'].includes(mode)&&!panel&&!pending)pause()})
+ $('view').addEventListener('webglcontextrestored',()=>{applyQuality();photoDirty=true;forceHUD=true})
  let gpu=R.getContext(),ext=gpu.getExtension('WEBGL_debug_renderer_info');software=ext&&/swiftshader|llvmpipe/i.test(gpu.getParameter(ext.UNMASKED_RENDERER_WEBGL))
  if(software){autoScale=1;autoLevel=1;applyQuality()}
  world=new T.Group();actorRoot=new T.Group();scene.add(world,actorRoot);avatar3=person("Aruna");npc=person("Suri");boat3=new T.Group();dress(avatar3.userData.body);climateUpdate(1);title();lastFrame=performance.now();frame(lastFrame);$('progress').value=6;$('cover').style.display='none'

@@ -103,3 +103,27 @@ window.environmentChecks=async function(){
  arrive(4,false);g.opts.quality=3;applyQuality()
  return out
 }
+
+window.geometryChecks=function(){
+ const p={x:A.x,z:A.z},atRadius=(r,q)=>({x:p.x+r*sin(q),z:p.z+r*cos(q)})
+ let results=[]
+ function verify(ok,name){if(!ok)throw Error(name);results.push(name)}
+ let fan=moves(makePet(1))[0],circle=moves(makePet(9))[0],crack=moves(makePet(5))[0]
+ verify(inShape(p,p,fan,0),'pusat')
+ verify(inShape(p,atRadius(6,.89),fan,0)&&inShape(p,atRadius(6,-.89),fan,0),'tepi kipas')
+ verify(!inShape(p,atRadius(6.001,0),fan,0)&&!inShape(p,atRadius(1,.891),fan,0)&&!inShape(p,atRadius(.1,PI),fan,0),'luar kipas')
+ verify(inShape(p,atRadius(2.5,PI),circle,0)&&!inShape(p,atRadius(2.501,0),circle,0),'batas lingkaran')
+ verify(inShape(p,atRadius(8,0),crack,0)&&!inShape(p,atRadius(8.01,0),crack,0),'garis retak')
+ const me=fighter(makePet(9),A.x,A.z,0),enemy=fighter(makePet(5),A.x,A.z+1,PI)
+ battle={me,enemy,old:[yaw,pitch,g.fpp],swap:0}
+ let hp=enemy.pet.hp
+ enemy.inv=sim+1;impact(me,enemy,circle,0);verify(enemy.pet.hp===hp&&!enemy.root,'elak')
+ enemy.inv=0;blocks.push([0,.5,.3,.13]);impact(me,enemy,circle,0);blocks.pop()
+ verify(enemy.pet.hp===hp&&!enemy.root,'dinding')
+ impact(me,enemy,circle,0);verify(enemy.pet.hp<hp&&enemy.root===sim+2,'simpul dua detik')
+ let cd=me.pet.cd;cast(me,0)
+ let first=me.pet;changePet(makePet(1));battle.swap=0;changePet(first)
+ verify(battle.me.pet.cd===cd&&cd[0]===sim+8,'jeda setelah berganti')
+ endDuel('flee')
+ return results
+}

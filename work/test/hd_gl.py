@@ -32,6 +32,7 @@ def session(mobile=False):
  let o=document.querySelector('[data-a="'+k+'"]');if(!o)throw Error(k+' '+document.body.innerText);o.click()}}
  window.loaded=()=>!!window.jejak&&!!queue
  }""")
+ if os.environ.get("PAGI"):t.add_init_script("Date.now=()=>Date.UTC(2026,6,12,8,15);Math.random=(()=>{let s=92161;return ()=>((s=Math.imul(s,1664525)+1013904223)>>>0)/4294967296})()")
  st=time.monotonic();t.goto(file.resolve().as_uri())
  t.wait_for_function("()=>window.loaded?.()",polling=100)
  print('start',round(time.monotonic()-st,2),hashlib.sha256(file.read_bytes()).hexdigest(),t.evaluate('[drew,jejak.state.triangles,jejak.state.submitted,jejak.state.canStore,loopName]'),errs)
@@ -41,7 +42,7 @@ def frame(action=None):
  print(json.dumps(a),flush=True)
  assert a[1]==a[2] and a[1]>1e6,a
  return a
-def shot(name):t.screenshot(path='test/hd/'+name+'.png',timeout=160000)
+def shot(name):t.screenshot(path='test/muson/'+name+'.png',timeout=160000)
 def run(cmd):t.evaluate('k=>doClicks(k)',cmd)
 def stop():
  print('network',req,'errors',errs,t.evaluate('errorsGL'));assert not errs and len(req)==1 and not t.evaluate('errorsGL')
