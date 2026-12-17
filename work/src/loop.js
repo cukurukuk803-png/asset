@@ -64,10 +64,11 @@ function frame(now){
  updateActors();atmosphere();stageLighting()
  if(!panel||framePanel!==panel||mode==='edit'){renderMain();photoDirty=false}
  framePanel=panel;hud()
+ if(captureRun)measureRun(elapsed)
  if(isStudio()){requestAnimationFrame(frame);return}
  frames.push(elapsed)
  if(frames.length>=32){let avg=frames.reduce((a,b)=>a+b)/frames.length,fps=1000/avg;fpsText=round(fps)+' FPS · p95 '+round(frames.sort((a,b)=>a-b)[30])+' ms · '+R.info.render.triangles+' segitiga';frames=[]
- if(!g.opts.quality&&!panel){let target=touch?30:60
+ if(!captureRun&&!g.opts.quality&&!panel){let target=touch?30:60
  if(fps<target*.72&&autoScale>.49){autoScale=max(.48,autoScale-.13);autoLevel=0;applyQuality()}
  else if(fps>target*.92&&!software&&autoScale>=.96&&autoLevel<2&&!touch){autoLevel=2;applyQuality()}
  else if(fps>target*.91&&autoScale<1){autoScale=min(1,autoScale+.05);applyQuality()}}}
@@ -87,5 +88,43 @@ async function init(){
  world=new T.Group();actorRoot=new T.Group();scene.add(world,actorRoot);avatar3=person("Aruna");npc=person("Suri");boat3=new T.Group();dress(avatar3.userData.body);climateUpdate(1);title();lastFrame=performance.now();frame(lastFrame);$('progress').value=6;$('cover').style.display='none'
  window.jejak={get state(){return {g,A,mode,panel,player,battle,wild,focus,sim,wind,brace,pending,cut,dream,aim,weather,level,scale,hour,canStore,ac,models:Object.keys(DATA.models),submitted:shown,triangles:meshFrame,stats:{...R.info.render},memory:{...R.info.memory},fpsText}}}
  }catch(e){$('cover').style.display='grid';$('status').textContent='Gagal memulai grafik. Pastikan WebGL 2 aktif. '+e.message;console.error(e)}
+}
+
+// Count only consecutive rendered frames from the same scene and resolution.
+let captureRun=null
+const runReports=[]
+function beginRun(){
+ close()
+ captureRun={mode,zone:A.id,ms:[],effects:0,warmup:30}
+ tell('Uji dimulai • tetap di adegan ini selama 300 frame')
+}
+function measureRun(elapsed){
+ const r=captureRun
+ if(!r)return
+ if(document.hidden||panel||mode!==r.mode||A.id!==r.zone||cut){
+  captureRun=null;tell('Uji dibatalkan karena adegan berubah');return
+ }
+ const canvas=R.domElement
+ if(r.warmup>0){r.warmup--;return}
+ const size=canvas.width+'×'+canvas.height
+ if(r.size&&r.size!==size){captureRun=null;tell('Resolusi berubah • ulangi uji');return}
+ r.size=size
+ if(effects.length)r.effects++
+ r.ms.push(elapsed)
+ if(r.ms.length!==300)return
+ const sorted=r.ms.slice().sort((a,b)=>a-b),gl=R.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info')
+ r.gpu=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Tidak tersedia'
+ r.platform=navigator.userAgent
+ r.software=software;r.preset=g.opts.quality
+ r.medianFPS=(1000/sorted[149]+1000/sorted[150])/2
+ r.p95FPS=1000/sorted[15];r.p95ms=sorted[284];r.slowFPS=1000/r.p95ms
+ runReports.push(r);captureRun=null
+ tell('300 frame • median '+r.medianFPS.toFixed(1)+' FPS • p95 '+r.p95ms.toFixed(1)+' ms')
+}
+function exportRuns(){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(runReports)],{type:'application/json'}))
+ link.download='Muson-300.json';link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
 init()

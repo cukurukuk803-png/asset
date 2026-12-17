@@ -29,7 +29,7 @@ function areaArt(origin,m,dir,enemy,duration,released=false){
  }
  geo.setAttribute('uv',new T.BufferAttribute(a,2))
  let mat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
-  uniforms:{tone:{value:C(enemy?0xff4536:m.name==='Pijar Tanah'?0xff902e:m.name==='Simpul Daun'?0x96ed55:0x54f5e5)},
+  uniforms:{tone:{value:C(enemy?0xff4536:m.name==='Pijar Tanah'?(A.id===4||night?0x00faff:0xff902e):m.name==='Simpul Daun'?0x96ed55:0x54f5e5)},
    progress:{value:0},released:{value:+released},kind:{value:m.shape},roundArea:{value:+(form.arc===PI)}},
   vertexShader:`varying vec2 p;uniform float progress,released,kind;
    void main(){

@@ -21,6 +21,8 @@ function action(act){
  if(k==='closeHD'){zoom=inspectionId<=0&&inspectionId>=-2?.213:.39;tilt=.03;return}
  if(k==='close'){waitingKey='';close();return}
  if(k==='next'){advance();return}
+ if(k==='benchmark')return beginRun()
+ if(k==='reports')return exportRuns()
  if(k==='settings')return settings()
  if(k==='credits')return credits()
  if(k==='help')return help()

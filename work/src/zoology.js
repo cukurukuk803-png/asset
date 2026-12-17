@@ -39,15 +39,17 @@ function skinSection(g,offset,count,axis,negative){
  sections.set(key,b);return b
 }
 function wildRig(o,s,main,head,fins){
- let all=o.children.slice(),bones=[],motion=[],nodes=[],byZone={},body=main.position,face=head.position
+ const feet=o.userData.feet=[]
+ let all=o.children.slice(),bones=[],motion=[],nodes=[],byZone={}
  o.clear()
  let plan=all.map((part,j)=>{
  let eye=part.material.name==='eye',sz=part.scale,p=part.position,axis=sz.x>sz.y&&sz.x>sz.z?0:sz.y>sz.z?1:2
- let what=part===main?'spine':part===head?'skull':eye?'eye':fins.includes(part)?'fin':p.y<body.y-.12&&p.z>-.37?'leg':p.z<-.34?'tail':p.z>face.z-.08?'face':p.y>body.y+.23?'crest':'flank'
- what=part.userData.section||what; if(what==='spine'||what==='skull')axis=2
+ let what=part.userData.section
+ if(!what)throw Error('Bagian tanpa label '+s.name)
+ if(what==='spine'||what==='skull')axis=2
  if(what==='leg'&&sz.y>.16)axis=1
- let negative=axis===1&&what==='leg'||axis===2&&what==='tail'||axis===0&&p.x<0
- let count=what==='spine'?9:what==='skull'?7:eye?1:what==='fin'?7:what==='leg'?5:what==='tail'?5:sz.length()<.09?1:3
+ let negative=axis===1&&what==='leg'&&!part.userData.directed||axis===2&&what==='tail'||axis===0&&p.x<0
+ let count=wildPlans[s.archetype][what]??(what==='spine'?9:what==='skull'?7:eye?1:what==='fin'?7:what==='leg'?5:what==='tail'?5:sz.length()<.09?1:3)
  return {part,j,what,axis,negative,count}
  })
  let sum=()=>plan.reduce((q,a)=>q+a.count,0)
@@ -62,6 +64,7 @@ function wildRig(o,s,main,head,fins){
  let b=new T.Bone();b.position.copy(pivot).sub(old);b.userData.start=pivot;old=pivot
  b.name=what+'.'+j+'.'+h;parent.add(b);bones.push(b);chain.push(b);parent=b
  }
+ if(part.userData.foot)feet.push(part.userData.lower?chain[chain.length-1]:chain[0])
  byZone[what]=chain
  let geom=skinSection(part.geometry,start,count,axis,negative),m=new T.SkinnedMesh(geom,part.material)
  m.boundingSphere=geom.boundingSphere.clone();m.boundingSphere.radius+=.7;m.position.copy(part.position);m.scale.copy(part.scale);m.quaternion.copy(part.quaternion);m.name=what+'.'+j
@@ -86,6 +89,8 @@ function wildMotion(o,t,speed,act){
    b.rotation.x=(o.userData.swimmer?.072:.015)*wave
   }
  else if(what==='leg')b.rotation.x=s*speed*(i===0?.35:i<=2?-.19:.052)
+ else if(what==='tentacle')b.rotation.x=wave*.069
+ else if(what==='arm')b.rotation.x=s*.045*(1+speed)
  else if(what==='tail')b.rotation.y=wave*(.046+speed*.054)
  else if(what==='spine')b.rotation.y=wave*(o.userData.swimmer?.045+.032*speed:.006+.011*speed)
  else if(what==='skull')b.rotation.x=.006*wave-.029*act+.029*(o.userData.fold||0)
@@ -94,10 +99,18 @@ function wildMotion(o,t,speed,act){
  }
  }
 }
+const wildPlans={
+ quad:{pairs:2,leg:5},eel:{pairs:0,spine:19,tail:9},
+ avian:{pairs:1,fin:9,leg:4},fish:{pairs:0,fin:6,tail:7},
+ biped:{pairs:1,leg:7,arm:5},tentacle:{pairs:0,tentacle:10},
+ shell:{pairs:4,leg:3},hybrid:{pairs:0,arm:6,tail:11}
+}
 function anatomyWild(o,s){
+ let type=s.archetype,plan=wildPlans[type],upright=type==='biped'
+
  let id=s.id,f=s.form,rng1=rng(587*id),rnd=rng1(),wings=/burung|merpati|flamingo|bangau/.test(f),bat=/kelelawar/.test(f),bug=/capung|kumbang|kupu|ngengat|belalang|ulat|kaki seribu/.test(f),flying=bat||wings||/ngengat|kupu|capung/.test(f)
- let ray=/pari/.test(f),worm=/belut|ular|ulat|kaki seribu/.test(f),whale=/anjing laut|duyung|naga laut/.test(f),fish=ray||whale||/ikan|cumi|belut/.test(f)
- let shell=/kura|siput|keong|kumbang|trenggiling/.test(f),snail=/keong|siput/.test(f),turtle=/kura/.test(f),crab=/kepiting|lobster|laba-laba/.test(f),spider=/laba/.test(f),frog=/katak|kodok/.test(f),horn=/rusa|kijang|kambing|kerbau/.test(f)
+ let ray=/pari/.test(f),worm=type==='eel',fish=type==='fish'
+ let shell=/kura|siput|keong|kumbang|trenggiling/.test(f),snail=/keong|siput/.test(f),turtle=/kura/.test(f),crab=type==='shell'&&!snail&&!bug,spider=/laba/.test(f),frog=/katak|kodok/.test(f),horn=/rusa|kijang|kambing|kerbau/.test(f)
  let perched=wings&&/dermaga|pemancing|bangau|flamingo|sawah|pipit/.test(f)
  let reptile=/kadal|tokek|cicak|buaya|biawak|salamander|reptil|naga/.test(f),long=worm||reptile
  let c=id===13?0x719eab:id===120?0x485994:colors[s.types[0]],b=colors[s.types[1]]||[0xc39b61,0x708778,0x603924,0x715855][id%4],belly=0xc6b995,black=0x241e1b,iris=0xae7a3f
@@ -118,19 +131,45 @@ function anatomyWild(o,s){
  if(ray){width*=1.19;headH=.12}
  if(crab){tall*=.81;width*=1.1}
  z=.435*bodyL
+ if(upright){h=.48;tall=.61;bodyL=.36;y=.83;z=.12}
+ if(worm){bodyL=1.52;headW=.23;headH=.21;z=.7}
+ if(type==='hybrid'){h=.72;y=1.11;z=.05;width=.41;tall=.64;bodyL=.34;headW=.39;headH=.37}
+ if(type==='tentacle'){h=.96;y=.62;z=.04;width=.44;tall=.74;bodyL=.4;headW=.48;headH=.34}
  let surface=wings?'plume':crab||bug||snail?'shell':long||fish||frog||turtle?'scale':'fur'
  let fins=[]
- function dot(color,x,y,z,a,b,d,form=surface,what='',ang=0,rx=0,ry=0){
+ function dot(color,x,y,z,a,b,d,form=surface,what='flank',ang=0,rx=0,ry=0){
  let part=piece(o,'ball',color,x,y,z,a,b,d,rx,ry,ang)
  part.userData.kind=form;part.userData.section=what;return part
  }
- function line(col,A,B,w,r=w,form='limb',what=''){
+ function line(col,A,B,w,r=w,form='limb',what='flank'){
  let p=V(...A),dir=V(...B).sub(p),v=p.clone().addScaledVector(dir,.5)
  let m=dot(col,v.x,v.y,v.z,w,dir.length()+w*.43,r,form,what)
+ m.userData.directed=true
  m.quaternion.setFromUnitVectors(V(0,1,0),dir.normalize());return m
  }
+ if(id===108){h=.78;tall=.48;width=.89;bodyL=.84}
  let main=dot(c,0,h,0,width,tall,bodyL,surface,'spine')
  let head=dot(c,0,y,z,headW,headH,headL,surface,'skull')
+ if(type==='tentacle'||type==='hybrid'){
+  for(let side of [-1,1]){
+   dot(iris,.18*side,y,.146,.104,.12,.071,'eye','eye')
+   dot(black,.18*side,y,.17,.067,.084,.045,'eye','eye')
+   if(type==='hybrid'){
+    line(c,[side*.14,.91,0],[side*.43,.52,.21],.125,.1,'scale','arm')
+    for(let j=0;j<5;j++)line(b,[side*.08,1.21,0],[side*(.21+.025*j),.86-.07*j,-.22],.09,.11,'plume','crest')
+    dot(b,side*.236,.24,-.74,.54,.09,.28,'plume','tail',side*.24,0,side*.36)
+   }else dot(b,side*(id===108?.43:.19),id===108?.81:1.11,0,id===108?.56:.24,id===108?.24:.42,.12,'plume','fin',side*.52)
+  }
+  if(type==='hybrid'){
+   line(c,[0,.61,0],[0,.22,-.29],.35,.34,'scale','tail')
+   line(c,[0,.23,-.25],[0,.21,-.74],.181,.17,'scale','tail')
+  }else for(let j=0;j<8;j++){
+   let a=j*PI/4,r=id===108?.88:j%2?.64:.4
+   line(j%2?c:b,[.11*cos(a),.56,.11*sin(a)],[r*cos(a),.072,r*sin(a)],.109,.097,'limb','tentacle')
+  }
+  o.userData={swimmer:true,flying:true,pace:7}
+  return sculptAnimal(o,s,main,head,fins)
+ }
  if(perched||id===120){
   let bend=[0,y-(perched?.18:.22),z-.146]
   line(c,[0,h,.11],bend,headW*.86,headW*.95,surface)
@@ -166,15 +205,17 @@ function anatomyWild(o,s){
  dot(iris,i*(eyex+.009),eyey,eyez+.009,eyeSize*1.16,eyeSize*1.12,eyeSize*1.13,'eye','eye')
  dot(0x161c19,i*(eyex+.017),eyey,eyez+.017,eyeSize,eyeSize,eyeSize,'eye','eye')
  if(!fish&&!worm&&!snail){
- let n=crab?4:bug?3:wings?1:2
+ if(upright)line(c,[i*.13,.66,0],[i*.312,.39,.18],.104,.108,surface,'arm')
+ let n=bug&&type==='shell'?3:plan.pairs
  for(let j=0;j<n;j++){
- let v=wings?0:.231-j*.432/(n-1),step=(crab||bug?.448:reptile||frog||turtle?.307:width*.451)
+ let v=n===1?0:.231-j*.432/(n-1),step=(crab||bug?.448:reptile||frog||turtle?.307:width*.451)
  let a=[width*.25*i,h,v],l=[step*i,h*(crab||bug?1.19:.556),v+(j?.084:-.065)],end=[(step+(bug||crab?.229:reptile?.124:.016))*i,.052,v-.037]
  let r=crab?.098:wings||bug?.048:horn?.142:.18
  line(c,a,l,r,r*1.13,surface,'leg')
- line(b,l,end,r*.61,r*.63,'limb','leg')
- dot(horn?black:b,end[0],.044,end[2]+.037,r*.83,.082,r*.85+.056,surface,'leg')
- if(!horn&&!crab&&!bug)for(let d=-1;d<=1;d++)line(belly,[end[0]+.019*d,.042,end[2]+.046],[end[0]+.043*d,.016,end[2]+.151],.021,.026,'beak','leg')
+ let lower=line(b,l,end,r*.61,r*.63,'limb','leg')
+ lower.userData.foot=lower.userData.lower=true
+ dot(horn?black:b,end[0],.044,end[2]+.037,r*.83,.082,r*.85+.056,surface,'leg').userData.foot=true
+ if(!horn&&!crab&&!bug)for(let d=-1;d<=1;d++)line(belly,[end[0]+.019*d,.042,end[2]+.046],[end[0]+.043*d,.016,end[2]+.151],.021,.026,'beak','leg').userData.foot=true
  }}
  if(crab&&!spider){
  let a=[.316*i,h-.031,.184],d=[.554*i,h+.134,.237],e=[.531*i,h+.145,.517]

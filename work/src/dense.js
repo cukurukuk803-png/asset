@@ -152,7 +152,7 @@ function sculptAnimal(o,s,main,head,fins){
  for(let j=0;j<group.length;j++){
  let part=group[j],c=part.material.color.getHex(),form=part.userData.kind,eye=form==='eye'
  // Body and face alone have over a million shaped triangles, independent of limb count.
- let detail=part===main?376:part===head?343:eye?31:fins.includes(part)?65:34
+ let detail=part===main?(group.length<30?380:group.length>80?373:376):part===head?343:eye?31:fins.includes(part)?65:34
  part.geometry=relief(form,detail)
  let k=form+' '+c
  if(!materialBook.has(k)){
@@ -174,7 +174,7 @@ function frameMeter(){
  return '<div class="box stack"><div class="spread"><em>Segitiga dalam frame</em><strong>'+formatTri(meshFrame)+'</strong></div>'+lines+'<small>Objek 3D yang dikirim ke WebGL pada tampilan terakhir. Sisi belakang dan bagian yang tertutup ikut terhitung. Bayangan tidak dihitung dua kali.</small></div>'
 }
 function renderMain(){
- if(!isStudio())testView();if(geomBook.size>5)freeDense();counters={};R.render(scene,cam);meshFrame=R.info.render.triangles;shown=counters
+ if(!isStudio())testView();if(geomBook.size>5)freeDense();counters={};meshFrame=renderField();shown=counters
  if($('meshCount'))$('meshCount').textContent=formatTri(meshFrame)+' segitiga dalam frame'
 }
 const visibleField=new T.Frustum(),vpMat=new T.Matrix4(),probe=new T.Sphere()
@@ -209,4 +209,54 @@ function hands3(){
  ball.geometry=relief('shell',114);ball.material=silk(0x12a6ab,'cyan')
  for(let j=0;j<5;j++)piece(group,'ring',0xf5c453,.208,-.135,-.513,.139,.139,.112,PI/2,j*.63)
  observeDraw(group,'Tangan dan anyaman');return group
+}
+
+// Optional Ultra pass. Keep the default and adaptive paths on the original framebuffer.
+let musonPass
+function renderField(){
+ if(isStudio()||g.opts.quality!==4){R.render(scene,cam);return R.info.render.triangles}
+ if(!musonPass){
+  const target=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1)})
+  const uniforms={image:{value:target.texture},depth:{value:target.depthTexture},pixel:{value:new T.Vector2()},clip:{value:new T.Vector2()},grade:{value:V()}}
+  const material=new T.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,
+   vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+   fragmentShader:`varying vec2 st;
+   uniform sampler2D image,depth;
+   uniform vec2 pixel,clip;
+   uniform vec3 grade;
+   float distanceAt(vec2 p){
+    float d=texture2D(depth,p).x;
+    return clip.x*clip.y/(clip.y-d*(clip.y-clip.x));
+   }
+   void main(){
+    float z=distanceAt(st),ao=0.;
+    float radius=clamp(42./z,1.5,9.);
+    for(int i=0;i<4;i++){
+     float a=float(i)*.785398;
+     vec2 delta=vec2(cos(a),sin(a))*pixel*radius;
+     float leftZ=distanceAt(st-delta),rightZ=distanceAt(st+delta);
+     float gap=z-.5*(leftZ+rightZ);
+     float edge=max(abs(z-leftZ),abs(z-rightZ));
+     ao+=smoothstep(.003,.065,gap)*(1.-smoothstep(.11,.45,edge));
+    }
+    vec3 rgb=texture2D(image,st).rgb;
+    gl_FragColor=vec4(rgb*grade*(1.-.062*ao),1.);
+    #include <colorspace_fragment>
+   }`})
+  const quad=new T.Mesh(new T.PlaneGeometry(2,2),material)
+  quad.frustumCulled=false
+  musonPass={quad,target,uniforms,camera:new T.OrthographicCamera()}
+ }
+ const {target,quad,uniforms,camera}=musonPass
+ const {width,height}=R.domElement
+ target.setSize(width,height)
+ uniforms.pixel.value.set(1/width,1/height)
+ uniforms.clip.value.set(cam.near,cam.far)
+ const cool=weather>=3&&weather!==9
+ uniforms.grade.value.set(cool?.93:1.035,A.b==='hutan'?1.04:1,cool||ocean()?1.06:.966)
+ R.setRenderTarget(target)
+ try{R.render(scene,cam)}finally{R.setRenderTarget(null)}
+ const count=R.info.render.triangles
+ R.render(quad,camera)
+ return count
 }

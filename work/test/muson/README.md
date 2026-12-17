@@ -1,5 +1,68 @@
 # Jejak Muson · Perbandingan 3D dan hasil uji
 
+## Uji cabang jejak-muson-3d setelah 8813845
+
+**Status sementara.** HTML tunggal Three.js WebGL2 dapat dibangun. Belum ada hasil Android fisik atau laptop Windows dengan GPU terintegrasi. Bukti di bawah berasal dari Chromium Linux dengan perender perangkat lunak. Bagian setelah laporan ini merupakan arsip versi sebelumnya.
+
+### Bentuk tubuh dan siluet
+
+[Data tipe tubuh](../../src/spesies.tsv) menetapkan satu tipe untuk masing-masing dari 120 ID. Tiga model awal tetap memakai rig Blender. Sebanyak 117 model prosedural berhasil dibentuk dan diberi satu pose bergerak dengan matriks tulang bernilai hingga. Rentang hasil hitung indeks geometri adalah 1.105.064 sampai 1.597.088 segitiga. Uji ini belum mengulang audit setiap bobot vertex.
+
+Delapan tipe yang dipakai adalah kuadruped, ular atau belut, burung bersayap, ikan, biped kecil, tentakel, eksoskeleton, dan duyung. Bagian tubuh diberi label saat dibentuk. Beberapa tipe masih berbagi primitif, fungsi pembentuk dan gerakan. Kerupi kini ikan tinta bersirip kerucut, Rumbana duyung berekor pipih dan Selami cumi dengan delapan tentakel. Data lama menyebut Kerupi cumi dan Selami belut. ID serta jurus dipertahankan. Lima nama lapangan di katalog menggabungkan bentuk dan ciri habitat atau bahan. Nama dasar tetap dipakai di simpanan.
+
+[Wilayah 9 sebelum](siluet/sebelum.png) · [Wilayah 9 sesudah](siluet/wilayah-09.png) · [Dua cumi](siluet/tentakel.png)
+
+Setiap gambar sumber dirender pada 1920 × 1080. Lembar menggabungkan potongan tanpa pembesaran. Kamera ortografis memakai skala tetap. Masker hitam dipusatkan menurut kotak pembatas, tanpa menormalkan ukuran. IoU adalah luas irisan dibagi luas gabungan. Angka mencakup enam arah horizontal, mulai dari 0° dengan langkah 60°. Acuan memakai zoology.js dan data deskripsi 8813845 dalam alat uji yang sama.
+
+| Pasangan wilayah 9 | IoU maksimum lama | IoU maksimum baru |
+|---|---:|---:|
+| Lalumi dan Kerupi | 53,5% | 46,7% |
+| Lalumi dan Rumbana | 40,3% | 20,9% |
+| Lalumi dan Selami | 39,5% | 19,8% |
+| Kerupi dan Rumbana | 72,5% | 31,0% |
+| Kerupi dan Selami | 75,9% | 23,6% |
+| Rumbana dan Selami | 66,2% | 50,3% |
+
+Dua dari enam pasangan semula melampaui 70%. Setelah perubahan tidak ada yang melampaui ambang itu pada 36 perbandingan. Keempat tipe berbeda. Uji tambahan dalam satu tipe mencakup Selami dan Sifona dengan maksimum 37,9%. Hasil ini tidak mencakup semua pasangan dalam katalog.
+
+### Pemeriksaan pose
+
+| Subjek | Bukti | Batas pemeriksaan manual |
+|---|---|---|
+| Aruna | [Putar](aruna-putar.png) · [Bungkuk](aruna-bungkuk.png) · [Gendong](aruna-gendong.png) | Selendang dan pinggir topi terlihat lebih terpisah. Jari sebagian tertutup Riaksa. |
+| Riaksa | [Aksi](Riaksa-aksi.png) | Satu arah, sisi belakang sirip tertutup. |
+| Ranggas | [Aksi](Ranggas-aksi.png) | Satu arah, kontak di bawah pelat belum terlihat. |
+| Sembilu | [Aksi](Sembilu-aksi.png) | Tungkai depan melintas di depan wajah. Kedalaman kontak belum pasti. |
+
+Jumlah titik penetrasi pada keempat karakter belum terukur. Gambar pose memakai pencahayaan studio uji dan ukuran asli 1920 × 1080. Koreksi menggunakan permukaan bahu dari vertex jaket, pembatas rambut di bawah topi dan pendekatan elipsoid untuk badan Riaksa. Aruna memakai pencahayaan kulit wrap, lapisan clearcoat mata dengan IOR dan sorotan tambahan, serta normal map katun, kanvas dan wol. Lapisan mata belum membiaskan citra latar. Potongan pakaian memakai deformasi mesh dengan dua set parameter per peran. Peran pedagang diasumsikan untuk Nara di Kota Talang dan Kota Sela. Pegas menggerakkan selendang, tas bersama talinya serta gulungan peta. Semua variasi kostum belum diperiksa di seluruh pose.
+
+### Lereng dan gerakan
+
+| Lereng | Tanpa koreksi | Dengan koreksi |
+|---|---|---|
+| 15° | [Awal](aruna-lereng-15-0.png) | [Akhir](aruna-lereng-15-1.png) |
+| 30° | [Awal](aruna-lereng-30-0.png) | [Akhir](aruna-lereng-30-1.png) |
+| 45° | [Awal](aruna-lereng-45-0.png) | [Akhir](aruna-lereng-45-1.png) |
+
+Uji A/B menggunakan bidang sintetis dan pose berdiri setelah 60 langkah waktu. Koreksi pergelangan mengikuti tinggi dan normal permukaan. Pada 45° bentuk pergelangan masih terdistorsi. Gambar diam belum membuktikan kestabilan saat mendaki. Sinar vertikal memotong fungsi ketinggian dunia. Kaki satwa prosedural memakai koreksi tinggi terbatas. Transisi manusia membaurkan quaternion pose prosedural selama 0,2 detik tanpa klip AnimationMixer. Transisi semua jenis satwa belum tercakup.
+
+### Grafis dan performa
+
+Pencahayaan tepi mengikuti kamera di lapangan. Pembiasan air menggeser koordinat peta kedalaman. Preset Ultra menambahkan perkiraan oklusi dari kedalaman layar dan koreksi warna per cuaca atau wilayah. Ini belum menggunakan SSAOPass maupun LUT penuh. Penanda Pijar Tanah pemain memakai sian di Desa Pelampung atau malam hari.
+
+| Perangkat | Desa Pelampung | Hutan atau gunung | Duel dengan efek |
+|---|---|---|---|
+| Android kelas menengah fisik | Belum diuji | Belum diuji | Belum diuji |
+| Laptop Windows dengan GPU terintegrasi | Belum diuji | Belum diuji | Belum diuji |
+
+Di dalam game, buka **Jeda → Pengaturan → Uji 300 frame** pada setiap adegan. Tetap berada di wilayah yang sama, gunakan jurus selama duel, lalu pilih **Ekspor hasil uji JSON** sebelum menutup game. Pengukuran melewati 30 frame awal, mengunci penyesuaian otomatis selama perekaman dan menyimpan 300 interval, resolusi, GPU bila tersedia, wilayah, jumlah frame berefek, FPS median, FPS p95 dan waktu frame p95. Verifikasi model perangkat secara terpisah. FPS p95 menggambarkan sisi cepat distribusi. Nilai 1000 dibagi waktu frame p95 juga disimpan sebagai slowFPS untuk menilai sisi lambat. Data sintetis hanya menguji rumus. Keputusan LOD menunggu hasil perangkat sasaran.
+
+### Reproduksi
+
+Dari direktori work, npm run build menghasilkan berkas HTML tunggal. npm run test:assets memeriksa aset. Rangkaian npm test kini juga memanggil uji siluet dan pose sebelum suite sebelumnya. Sesi ini menjalankan kedua uji baru, pemeriksaan aset, serta sembilan pemeriksaan geometri duel melalui server lokal dengan pemanggilan draw dimatikan khusus untuk uji logika tersebut. Suite lama belum dijalankan seluruhnya.
+
+## Arsip pengujian terdahulu
+
 **[Buka berkas permainan](../../../output/JejakMuson.html)** · [Cara bermain](../../../README.md) · [Galeri 120 spesies](galeri/README.md) · [Reproduksi uji](../../README.md)
 
 Sumber dan distribusi tersimpan di commit `e6c1a33e6270873457d1525ebe8b4a4cd2d9999b`. Versi acuan tersedia di `fb66e5a`. Hasil baru tetap berupa satu HTML untuk WebGL 2. Versi simpanan tetap v3.

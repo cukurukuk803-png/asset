@@ -13,7 +13,12 @@ function person(name){
 }
 function puppet(root,x,z,y,dir,speed,t,duck=false,br=0,action=''){
  root.position.set(x,y,-z);root.rotation.y=PI-dir
+ const body=root.userData.body
+ const air=root===avatar3&&player.lift>0
  humanMotion(root,x,z,y,dir,speed,t,duck,br,action)
+ blendPose(body,isStudio()?mode:air?'air':action||(duck?'duck':speed>4?'run':speed>.1?'walk':'idle'))
+ const active=!isStudio()&&!air&&!boat&&action!=='swim'&&action!=='sleep'
+ for(const h of ['.L','.R'])ankleContact(body.userData.bones['foot'+h],y,active)
 }
 function beast(id){
  let root=new T.Group(),o,s=S[id]
@@ -35,6 +40,10 @@ function placePet(o,p,t=sim,speed=0,act=0){
  }
  s.userData.fold=p.watch&&p.phase>.7&&p.phase<5.75?1:0
  if(s.userData.motion)wildMotion(s,t,speed,act);else rippleRig(s,t,speed,act)
+ if(s.userData.feet){
+  let grounded=!isStudio()&&!s.userData.flying&&!(p.jump>sim||p.dodge>sim)
+  for(const foot of s.userData.feet)ankleContact(foot,o.position.y,grounded)
+ }
  pose(s,'tail',.1,sin(t*4)*.35)
  if(p.pet?.form&&!o.userData.crown){o.userData.crown=piece(s,'ring',0xffd277,0,1.23,0,.62,.62,.62,1.34,0,0,false)}
  if(p.dodge>sim){s.rotation.z+=sin((p.dodge-sim)*13)*.58;s.position.y+=.21}
@@ -125,4 +134,57 @@ function updateActors(){
  if(mode==='roam'&&p.speed>1&&!aim)want.y+=g.opts.shake*.048*sin(g.steps*2)
  cam.position.lerp(want,snap||fpp||show?1:.35);cam.lookAt(center);snap=false
  let fov=show?44:mode==='title'?51:aim?39:g.opts.fov;if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
+}
+
+// Blend the last evaluated pose into the moving procedural target over 200 ms.
+function blendPose(o,key){
+ const data=o.userData
+ const state=data.fade??={key,at:-1,parts:[o,...Object.values(data.bones)].map(node=>({
+  node,prev:node.quaternion.clone(),from:node.quaternion.clone(),lastY:node.position.y,y:node.position.y
+ }))}
+ if(key!==state.key){
+  state.key=key;state.at=clock
+  for(const p of state.parts){p.from.copy(p.prev);p.y=p.lastY}
+ }
+ let a=clamp((clock-state.at)/.2)
+ a=a*a*(3-2*a)
+ for(const p of state.parts){
+  if(a<1){
+   p.node.quaternion.slerp(p.from,1-a)
+   if(p.node===o)o.position.y=mix(p.y,o.position.y,a)
+  }
+  p.prev.copy(p.node.quaternion);p.lastY=p.node.position.y
+ }
+}
+// A vertical ray has one exact intersection with the game's single-valued height field.
+function ankleContact(bone,center,active,terrain=floorAt){
+ const state=bone.userData
+ state.rest??=bone.position.clone()
+ bone.position.copy(state.rest)
+ let target=0
+ if(active){
+  const point=bone.getWorldPosition(V())
+  const ray=new T.Ray(point.clone().add(V(0,.8,0)),V(0,-1,0))
+  const height=terrain(point.x,-point.z),distance=ray.origin.y-height
+  if(distance>=0&&distance<=1.6)target=clamp(ray.at(distance,V()).y-center,-.26,.26)
+ }
+ const dt=clamp(clock-(state.lastIK??clock),0,.1)
+ state.lastIK=clock
+ if(bone.name.startsWith('foot.')){
+  const tilt=state.tilt??=new T.Quaternion(),q=new T.Quaternion()
+  if(active){
+   const {x,z}=bone.getWorldPosition(V()),h=.07
+   const normal=V(terrain(x-h,-z)-terrain(x+h,-z),2*h,terrain(x,-z+h)-terrain(x,-z-h)).normalize()
+   target+=clamp(.082*(1/max(.65,normal.y)-1),0,.044)
+   const parent=bone.parent.getWorldQuaternion(new T.Quaternion()).invert()
+   q.setFromUnitVectors(V(0,1,0).applyQuaternion(parent),normal.applyQuaternion(parent))
+  }
+  tilt.slerp(q,1-Math.exp(-18*dt))
+  bone.quaternion.premultiply(tilt)
+ }
+ state.offset=mix(state.offset??0,target,1-Math.exp(-22*dt))
+ if(abs(state.offset)<.0001)return
+ const point=bone.getWorldPosition(V())
+ point.y+=state.offset
+ bone.position.copy(bone.parent.worldToLocal(point))
 }

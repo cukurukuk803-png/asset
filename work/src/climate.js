@@ -31,7 +31,8 @@ const seaSurface=`
   float h=a*.62+b*.38;
   vec3 n=normalize(vec3((a-.488)*.73,1.,(b-.485)*.98));
   vec3 d=normalize(cameraPosition-v),r=reflect(-d,n);
-  vec2 uvDepth=local/86.4+.5+.022*(h-.485);
+  vec3 bend=refract(-d,n,.7519);
+  vec2 uvDepth=local/86.4+.5+.014*bend.xz/max(.35,-bend.y)+.012*(h-.485);
   float depth=mix(texture2D(depthField,uvDepth).r,1.,smoothstep(36.,43.,max(abs(local.x),abs(local.y))));
   float shine=pow(max(0.,dot(sun,r)),285.);
   vec3 col=mix(vec3(.105,.37,.315),vec3(.006,.088,.116),smoothstep(.11,.89,depth+h*.16));

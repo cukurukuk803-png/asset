@@ -52,7 +52,7 @@ function stageLighting(){
  backDrop.visible=show;world.visible=!show;sky.visible=!show
  if(!show){if(heroTitle){clearObj(heroTitle);heroTitle=null}sea.visible=(!cave(A.id)||A.id===27)&&player.y-sea.position.y<70}
  heroLight.intensity=show?1.2:.26;rimLight.intensity=poster?4.4:show?1.3:.34;studioLight.intensity=show?1.02:.12
- if(!show){rimLight.color.set(0xffc06f);studioLight.color.set(0x92e9ff);for(let e of effects)e.o.visible=true;return}
+ if(!show){rimLight.position.set(3,2.8,-4).applyQuaternion(cam.quaternion);rimLight.intensity=.68;heroLight.intensity=.38;rimLight.color.set(0xffc06f);studioLight.color.set(0x92e9ff);for(let e of effects)e.o.visible=true;return}
  portLight.intensity=fireLight.intensity=0
  rain.visible=sea.visible=false
  for(let e of effects)e.o.visible=false
@@ -72,6 +72,7 @@ function stageLighting(){
  avatar3.position.copy(base).add(V(X,0,0));avatar3.rotation.y=-.38;avatar3.userData.body.rotation.set(0,0,0);pose(avatar3.userData.body,'head',.068,.049,-.058)
 
  let r=heroTitle;r.visible=true;r.position.copy(base).add(V(X-.043,1.091,.357));r.rotation.y=-1.19;r.rotation.z=.044;r.scale.setScalar(.338*s);r.userData.shadow.visible=false
+ cradleContact(avatar3,r)
  for(let i of ['L','R']){pose(r.userData.body,'fin'+i,-.04,.073);pose(r.userData.body,'arm'+i,-.078,0,i==='R'?.14:-.14)}
  center.y+=portrait?1.04:1.368;dist=portrait?2.85:1.61;elev=.012
  }else{
